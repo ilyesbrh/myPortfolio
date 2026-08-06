@@ -139,6 +139,14 @@ export function Work({ onOpenProject }) {
                 <span className="work__row-arrow" aria-hidden="true">
                   <Arrow size={16} />
                 </span>
+
+                {/* Collapsed second grid row (0fr) that expands on hover —
+                    the row "blooms" into a card showing the project's art. */}
+                <span className="work__row-art" aria-hidden="true">
+                  <span className="work__row-art-pane">
+                    <span className="work__row-art-num">{p.index}</span>
+                  </span>
+                </span>
               </button>
             </li>
           ))}

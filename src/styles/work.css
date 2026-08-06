@@ -282,8 +282,13 @@
   position: relative;
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  /* Second row is the collapsed art panel; animating 0fr -> 1fr is what
+     makes the row bloom into a card on hover. row-gap must stay 0 or the
+     gap itself would jump in before the panel expands. */
+  grid-template-rows: auto 0fr;
   align-items: center;
-  gap: clamp(1.25rem, 3vw, 2.5rem);
+  column-gap: clamp(1.25rem, 3vw, 2.5rem);
+  row-gap: 0;
   padding: clamp(1.4rem, 3vw, 2rem) clamp(0.6rem, 1.5vw, 1.25rem);
   color: inherit;
   text-decoration: none;
@@ -292,6 +297,25 @@
      the shared rule above.) */
   background: none;
   border-radius: var(--radius-md);
+  transition:
+    grid-template-rows 0.55s var(--ease-out),
+    background-color 0.45s var(--ease-glass),
+    box-shadow 0.45s var(--ease-out);
+}
+
+/* Hover — the hairline row becomes a card: surface, rim, shadow, and the
+   art panel unfolds. Hover-capable pointers only; on touch the row is a
+   plain button that opens the showcase. */
+@media (hover: hover) {
+  .work__row:hover {
+    grid-template-rows: auto 1fr;
+    background: rgba(255, 255, 255, 0.34);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+      var(--shadow-contact),
+      var(--shadow-mid),
+      0 28px 56px -24px rgba(46, 35, 100, 0.28);
+  }
 }
 
 /* Children paint above the wash (both positioned, ::before is earlier in
@@ -391,6 +415,64 @@
 .work__row:hover .work__row-arrow {
   transform: translateX(5px);
   color: var(--ink);
+}
+
+/* ── The bloom: a collapsed art panel that unfolds on hover ── */
+.work__row-art {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.work__row-art-pane {
+  position: relative;
+  display: block;
+  height: clamp(130px, 18vh, 190px);
+  margin: clamp(0.9rem, 2vw, 1.4rem) 0 clamp(0.2rem, 1vw, 0.4rem);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background:
+    radial-gradient(60% 80% at 18% 30%, var(--art-a), transparent 70%),
+    radial-gradient(55% 75% at 82% 70%, var(--art-b), transparent 72%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.1));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    inset 0 14px 30px -18px rgba(46, 35, 100, 0.28);
+  /* Fades and settles slightly after the row starts expanding. */
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.4s var(--ease-glass) 0.08s,
+    transform 0.5s var(--ease-out) 0.08s;
+}
+
+.work__row:hover .work__row-art-pane {
+  opacity: 1;
+  transform: none;
+}
+
+/* Same grain as every other art surface, so the pane matches the system */
+.work__row-art-pane::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 220px 220px;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.work__row-art-num {
+  position: absolute;
+  right: 3%;
+  bottom: -0.1em;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 8vw, 6.5rem);
+  line-height: 0.85;
+  color: rgba(255, 255, 255, 0.6);
+  mix-blend-mode: overlay;
+  user-select: none;
 }
 
 @media (max-width: 900px) {
