@@ -16,8 +16,11 @@ permissions:
 
 # One deployment at a time, never cancelled mid-flight: killing a running
 # Pages deployment is what left the site stuck in an "errored" state before.
+# The group is deliberately NOT named "pages" — that name collides with
+# GitHub's internal Pages concurrency group, and a waiting request there
+# cancels every run in the group ("higher priority waiting request").
 concurrency:
-  group: pages
+  group: site-deploy
   cancel-in-progress: false
 
 jobs:
