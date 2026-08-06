@@ -5,6 +5,7 @@ import { Nav } from './components/Nav'
 import { Hero } from './components/sections/Hero'
 import { About } from './components/sections/About'
 import { Work } from './components/sections/Work'
+import { Experience } from './components/sections/Experience'
 import { Craft } from './components/sections/Craft'
 import { Contact } from './components/sections/Contact'
 import { ProjectShowcase } from './components/showcase/ProjectShowcase'
@@ -48,6 +49,7 @@ export default function App() {
         <Hero />
         <About />
         <Work onOpenProject={openShowcase} />
+        <Experience />
         <Craft />
         <Contact />
       </main>

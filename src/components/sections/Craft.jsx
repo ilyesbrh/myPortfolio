@@ -6,7 +6,7 @@ export function Craft() {
       <div className="section__inner section__inner--wide">
         <header className="section__head craft__head">
           <p className="section__eyebrow" data-reveal>
-            <span className="section__num">04</span> Craft
+            <span className="section__num">05</span> Craft
           </p>
           <h2 className="h-display craft__title" data-reveal style={{ '--reveal-delay': '0.1s' }}>
             The stack I trust, <em className="text-alt">the process I follow.</em>

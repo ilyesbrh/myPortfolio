@@ -13,7 +13,7 @@ export function Contact() {
         <div className="section__inner section__inner--wide">
           <header className="section__head contact__head">
             <p className="section__eyebrow" data-reveal>
-              <span className="section__num">05</span> Contact
+              <span className="section__num">06</span> Contact
             </p>
           </header>
 
