@@ -5,8 +5,10 @@
   align-items: center;
   min-height: 100vh; /* fallback */
   min-height: 100svh;
-  padding-top: clamp(5.5rem, 14vh, 8rem);
-  padding-bottom: clamp(4.5rem, 12vh, 7rem);
+  /* Content is vertically centred by flex; this padding only fences it off
+     from the nav and the scroll cue — matched to the section rhythm. */
+  padding-top: clamp(var(--sp-8), 10vh, var(--sp-12));
+  padding-bottom: clamp(var(--sp-8), 9vh, 5.5rem);
 }
 
 .hero__inner {
@@ -57,7 +59,9 @@
 /* ── Headline ── */
 .hero__title {
   font-size: var(--step-4);
-  margin: 1.5rem 0 1.6rem;
+  /* Proximity: the headline's own content (the tagline) sits closer than the
+     gap from the status chip above it. */
+  margin: var(--sp-3) 0 var(--sp-2);
 }
 
 .hero__line {
@@ -78,7 +82,7 @@
 
 .hero__tagline {
   font-size: var(--step-1);
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--ink-soft);
   max-width: 34ch;
 }
@@ -131,6 +135,7 @@
 .hero__card-file {
   font-family: var(--font-mono);
   font-size: 0.68rem;
+  line-height: 1.4;
   letter-spacing: 0.08em;
   text-transform: lowercase;
   color: var(--ink-mute);
@@ -173,11 +178,12 @@
 .hero__pill-value {
   font-family: var(--font-display);
   font-size: 1.75rem;
-  line-height: 1;
+  line-height: 1.02;
 }
 
 .hero__pill-label {
   font-size: var(--step--1);
+  line-height: 1.4;
   color: var(--ink-soft);
   white-space: nowrap;
 }
@@ -252,7 +258,8 @@
 .hero__scroll-text {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  letter-spacing: 0.18em;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -280,7 +287,7 @@
   }
 
   .hero__title {
-    margin: 1.25rem 0 1.3rem;
+    margin: 1.25rem 0 var(--sp-2);
   }
 
   .hero__tagline {

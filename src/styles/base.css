@@ -174,8 +174,8 @@ button {
    sections reading as five copies of one template.                        */
 .section__head {
   display: grid;
-  gap: 1.15rem;
-  margin-bottom: clamp(2.5rem, 6vh, 4rem);
+  gap: var(--sp-2);
+  margin-bottom: clamp(var(--sp-3), 4vh, 2.5rem);
 }
 
 .section__eyebrow {
@@ -184,7 +184,8 @@ button {
   gap: 0.9rem;
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  letter-spacing: 0.14em;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-mute);
 }
@@ -199,6 +200,7 @@ button {
 .section__num {
   font-family: var(--font-mono);
   font-size: var(--step--1);
+  line-height: 1.5;
   color: var(--accent-a);
 }
 
@@ -210,6 +212,7 @@ button {
   padding: 0.35rem 0.9rem;
   font-family: var(--font-mono);
   font-size: var(--step--1);
+  line-height: 1.4;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);

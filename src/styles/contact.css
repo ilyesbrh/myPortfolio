@@ -19,9 +19,11 @@
 .contact__title {
   font-size: var(--step-4);
   max-width: 12ch;
-  line-height: 0.98;
+  line-height: 1.02;
   text-wrap: balance;
-  margin-bottom: clamp(2rem, 5vw, 3rem);
+  /* Proximity: closer to its own content (the mailto CTA) than the eyebrow
+     above is to it (.contact__head margin-bottom). */
+  margin-bottom: clamp(var(--sp-3), 4vw, var(--sp-4));
 }
 
 /* ── Giant mailto ── */
@@ -77,6 +79,7 @@
   margin-top: 1.5rem;
   font-family: var(--font-mono);
   font-size: var(--step--1);
+  line-height: 1.4;
   letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
@@ -138,6 +141,7 @@
 .contact__social-label {
   font-family: var(--font-display);
   font-size: var(--step-1);
+  line-height: 1.1;
   color: var(--ink);
   transition: transform 0.45s var(--ease-out);
 }
@@ -189,6 +193,7 @@
 .footer__credit {
   font-family: var(--font-mono);
   font-size: var(--step--1);
+  line-height: 1.4;
   letter-spacing: 0.04em;
   color: var(--ink-mute);
 }
@@ -202,6 +207,7 @@
   padding: 0.55rem 1.2rem;
   font-family: var(--font-mono);
   font-size: var(--step--1);
+  line-height: 1.4;
   letter-spacing: 0.04em;
   color: var(--ink-soft);
   background: rgba(255, 255, 255, 0.24);

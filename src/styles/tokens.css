@@ -16,7 +16,7 @@
   /* Ink */
   --ink: #1c1a2e;
   --ink-soft: #4a4763;
-  --ink-mute: #6b6885;
+  --ink-mute: #5b5875;
 
   /* Accent gradient (used for highlights, buttons, underlines) */
   --accent-a: #7c5cff;
@@ -111,8 +111,19 @@
   --step-3: clamp(2.4rem, 1.8rem + 3vw, 4.2rem);
   --step-4: clamp(3.2rem, 2.2rem + 5.5vw, 6.5rem);
 
+  /* Spacing scale (8pt grid). Discrete values used for margins/gaps/padding
+     across the owned stylesheets; fluid clamp() endpoints elsewhere should
+     still land on multiples of 0.5rem even when no named step exists. */
+  --sp-1: 0.5rem;
+  --sp-2: 1rem;
+  --sp-3: 1.5rem;
+  --sp-4: 2rem;
+  --sp-6: 3rem;
+  --sp-8: 4rem;
+  --sp-12: 6rem;
+
   /* Rhythm */
-  --space-section: clamp(6rem, 12vh, 10rem);
+  --space-section: clamp(var(--sp-8), 9vh, 7rem);
   --gutter: clamp(1.25rem, 4vw, 4rem);
   --content-max: 74rem;
 

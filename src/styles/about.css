@@ -36,12 +36,14 @@
 
 .about__body p {
   color: var(--ink-soft);
-  line-height: 1.75;
+  line-height: 1.7;
+  max-width: 65ch;
 }
 
 .about__loc {
   font-family: var(--font-mono);
   font-size: var(--step--1);
+  line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-mute) !important;
@@ -51,7 +53,7 @@
    A single pane divided by internal hairlines. Four separate tilting cards
    read as widgets; one divided pane reads as an instrument panel.        */
 .about__rail {
-  margin-top: clamp(3.5rem, 8vh, 6rem);
+  margin-top: clamp(2.5rem, 6vh, var(--sp-8));
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: clamp(1.5rem, 3vw, 2.25rem);
@@ -89,8 +91,8 @@
   font-family: var(--font-display);
   font-size: clamp(2.4rem, 1.6rem + 2.6vw, 4rem);
   font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -98,6 +100,7 @@
 .about__cell-label {
   font-family: var(--font-mono);
   font-size: var(--step--1);
+  line-height: 1.4;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-mute);
