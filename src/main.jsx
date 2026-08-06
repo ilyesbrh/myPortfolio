@@ -1,11 +1,19 @@
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 
 import './styles/tokens.css'
 import './styles/base.css'
-import './styles/app.css'
+import './styles/background.css'
+import './styles/nav.css'
+import './styles/hero.css'
+import './styles/about.css'
+import './styles/work.css'
+import './styles/craft.css'
+import './styles/contact.css'
 
-// Note: intentionally no <StrictMode>. Its double-invoked effects would dispose
-// and re-run the GPGPU renderer's GL resources on mount, which the compute
-// pipeline can't survive. Everything here is still cleanup-safe in production.
-createRoot(document.getElementById('root')).render(<App />)
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+)

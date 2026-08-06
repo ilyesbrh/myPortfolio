@@ -1,45 +1,56 @@
+import { Tilt } from '../../motion/tilt'
 import { craft, process } from '../../data/content'
-import { Reveal } from '../Reveal'
 
 export function Craft() {
   return (
-    <section id="craft" className="section section--craft" data-section="craft">
-      <div className="shell">
-        <Reveal className="label">
-          <span>04 — Craft</span>
-        </Reveal>
-
-        <Reveal className="section__head" delay={80}>
-          <h2>
-            The stack, and
-            <em> how I use it.</em>
+    <section id="craft" className="section craft" data-section="craft">
+      <div className="section__inner">
+        <header className="craft__head" data-reveal>
+          <span className="chip">Craft</span>
+          <h2 className="h-display craft__title">
+            The stack I trust,{' '}
+            <span className="text-grad">the process I follow.</span>
           </h2>
-        </Reveal>
+        </header>
 
-        <div className="craft__grid">
-          {craft.map((group, gi) => (
-            <Reveal key={group.title} className="craft__col" delay={gi * 110}>
-              <h3 className="craft__title">{group.title}</h3>
-              <ul>
-                {group.items.map((item, i) => (
-                  <li key={item} style={{ '--i': i }}>
-                    <span className="craft__dot" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+        <div className="craft__columns">
+          {craft.map((col, i) => (
+            <Tilt key={col.title} rotationFactor={3} className="craft__tilt">
+              <article
+                className="glass glass-sheen craft__col"
+                data-reveal
+                style={{ '--reveal-delay': `${i * 0.12}s` }}
+              >
+                <h3 className="craft__col-title">{col.title}</h3>
+                <ul className="craft__list">
+                  {col.items.map((item) => (
+                    <li key={item} className="craft__item">
+                      <span className="craft__dot" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </Tilt>
           ))}
         </div>
 
-        <ol className="process">
+        <ol className="craft__process" aria-label="How I work">
           {process.map((step, i) => (
-            <Reveal as="li" key={step.k} className="process__step" delay={i * 90}>
-              <span className="process__k">{step.k}</span>
-              <h4>{step.t}</h4>
-              <p>{step.d}</p>
-              <span className="process__rule" aria-hidden="true" />
-            </Reveal>
+            <li
+              key={step.k}
+              className="craft__step"
+              data-reveal
+              style={{ '--reveal-delay': `${0.1 + i * 0.14}s` }}
+            >
+              <span className="craft__badge" aria-hidden="true">
+                <span className="craft__badge-inner">{step.k}</span>
+              </span>
+              <div className="craft__step-body">
+                <h4 className="craft__step-title">{step.t}</h4>
+                <p className="craft__step-desc">{step.d}</p>
+              </div>
+            </li>
           ))}
         </ol>
       </div>

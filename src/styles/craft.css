@@ -1,0 +1,183 @@
+/* ── Craft section — skill columns + process timeline ────────────────── */
+
+/* Header */
+.craft__head {
+  max-width: 46rem;
+  margin-bottom: clamp(3rem, 7vh, 4.5rem);
+}
+
+.craft__title {
+  margin-top: 1.4rem;
+  font-size: var(--step-3);
+  text-wrap: balance;
+}
+
+/* ── Skill columns ── */
+.craft__columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  align-items: stretch;
+}
+
+.craft__tilt {
+  display: block;
+  height: 100%;
+}
+
+.craft__col {
+  height: 100%;
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.craft__col-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-1);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 1.4rem;
+}
+
+.craft__list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.craft__item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  font-size: var(--step-0);
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.craft__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--grad-accent);
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+/* ── Process timeline ── */
+.craft__process {
+  position: relative;
+  list-style: none;
+  padding: 0;
+  margin-top: clamp(4.5rem, 10vh, 7rem);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* Thin gradient line threading through the badges */
+.craft__process::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 26px; /* badge half-height */
+  left: 26px;
+  right: 0;
+  height: 2px;
+  background: var(--grad-accent);
+  opacity: 0.45;
+  -webkit-mask: linear-gradient(90deg, #000 0%, #000 88%, transparent);
+  mask: linear-gradient(90deg, #000 0%, #000 88%, transparent);
+}
+
+.craft__step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* Gradient-ring badge */
+.craft__badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--grad-accent);
+  box-shadow: 0 10px 24px -12px rgba(124, 92, 255, 0.5);
+}
+
+.craft__badge-inner {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.craft__step-body {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 15rem;
+}
+
+.craft__step-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-1);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.craft__step-desc {
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--ink-mute);
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .craft__columns {
+    grid-template-columns: 1fr;
+  }
+
+  .craft__process {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  /* Line turns vertical, running through the badge centers */
+  .craft__process::before {
+    top: 26px;
+    bottom: 26px;
+    left: 25px;
+    right: auto;
+    width: 2px;
+    height: auto;
+    -webkit-mask: linear-gradient(180deg, #000 0%, #000 88%, transparent);
+    mask: linear-gradient(180deg, #000 0%, #000 88%, transparent);
+  }
+
+  .craft__step {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+
+  .craft__step-body {
+    max-width: 30rem;
+    padding-top: 0.35rem;
+  }
+}

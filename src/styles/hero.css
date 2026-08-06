@@ -1,0 +1,296 @@
+/* ── Hero — full-viewport glass intro ───────────────────────────────── */
+
+.hero {
+  display: flex;
+  align-items: center;
+  min-height: 100vh; /* fallback */
+  min-height: 100svh;
+  padding-top: clamp(5.5rem, 14vh, 8rem);
+  padding-bottom: clamp(4.5rem, 12vh, 7rem);
+}
+
+.hero__inner {
+  position: relative;
+  width: 100%;
+}
+
+/* Centered-left column on desktop */
+.hero__content {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+}
+
+/* ── Chip: location + availability ── */
+.hero__chip {
+  flex-wrap: wrap;
+  row-gap: 0.3rem;
+  max-width: 100%;
+}
+
+.hero__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-left: 0.7rem;
+  border-left: 1px solid rgba(28, 26, 46, 0.14);
+}
+
+.hero__status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #23c56d;
+  animation: hero-pulse 2.4s ease-out infinite;
+}
+
+@keyframes hero-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(35, 197, 109, 0.5);
+  }
+  60% {
+    box-shadow: 0 0 0 7px rgba(35, 197, 109, 0);
+  }
+}
+
+/* ── Headline ── */
+.hero__title {
+  font-size: var(--step-4);
+  margin: 1.5rem 0 1.6rem;
+}
+
+.hero__line {
+  display: block;
+}
+
+.hero__line + .hero__line {
+  margin-top: 0.04em;
+}
+
+/* Gradient line: weight contrast instead of italics — cleaner with a grotesque */
+.hero__line.text-grad {
+  font-weight: 300;
+  padding-right: 0.04em; /* keep the gradient edge from clipping */
+}
+
+.hero__tagline {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 34ch;
+}
+
+/* ── CTAs ── */
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1rem;
+  margin-top: 2.4rem;
+}
+
+/* ── Floating glass ornaments ── */
+.hero__ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero__ornament {
+  position: absolute;
+}
+
+.hero__ornament--code {
+  top: 4%;
+  right: 1%;
+}
+
+.hero__ornament--pill {
+  bottom: 8%;
+  right: 15%;
+}
+
+.hero__card {
+  width: min(19.5rem, 40vw);
+  padding: 0.9rem 1.15rem 1.1rem;
+  border-radius: var(--radius-md);
+  rotate: 2.5deg;
+}
+
+.hero__card-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(28, 26, 46, 0.08);
+}
+
+.hero__card-file {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: var(--ink-mute);
+}
+
+.hero__code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  white-space: pre;
+  overflow: hidden;
+}
+
+.hero__code-kw {
+  color: var(--accent-a);
+}
+
+.hero__code-var {
+  color: var(--ink);
+}
+
+.hero__code-str {
+  color: #0f9d7a;
+}
+
+.hero__code-bool {
+  color: #1d8fd6;
+}
+
+.hero__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  rotate: -2deg;
+}
+
+.hero__pill-value {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.hero__pill-label {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* ── Scroll hint ── */
+.hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 1.4rem;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  background: none;
+  border: none;
+  color: var(--ink-mute);
+  transition: color 0.35s var(--ease-out);
+}
+
+.hero__scroll:hover {
+  color: var(--ink);
+}
+
+/* data-reveal sets its own transform — recentre once visible */
+.hero__scroll[data-reveal] {
+  transform: translateX(-50%) translateY(28px);
+}
+
+.hero__scroll[data-reveal].is-visible {
+  transform: translateX(-50%);
+}
+
+.hero__scroll-line {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: linear-gradient(rgba(28, 26, 46, 0.18), rgba(28, 26, 46, 0.04));
+}
+
+.hero__scroll-line::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 3px;
+  height: 12px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: hero-scroll-cue 2.8s var(--ease-glass) infinite;
+}
+
+@keyframes hero-scroll-cue {
+  0% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: translateY(48px);
+    opacity: 0;
+  }
+}
+
+.hero__scroll-text {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1180px) {
+  .hero__ornament--code {
+    right: -1%;
+  }
+
+  .hero__ornament--pill {
+    right: 8%;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero__ornaments {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding-top: 6rem;
+    padding-bottom: 5.5rem;
+  }
+
+  .hero__title {
+    margin: 1.25rem 0 1.3rem;
+  }
+
+  .hero__tagline {
+    max-width: 100%;
+  }
+
+  .hero__ctas {
+    margin-top: 2rem;
+  }
+
+  .hero__scroll {
+    bottom: 0.9rem;
+  }
+}

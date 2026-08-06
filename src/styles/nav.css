@@ -1,0 +1,298 @@
+/* ── Nav — floating glass pill + mobile glass sheet ──────────────────── */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: clamp(0.9rem, 2.5vw, 1.4rem) var(--gutter) 0;
+  pointer-events: none;
+}
+
+.nav__pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.2vw, 1.6rem);
+  padding: 0.45rem 0.5rem 0.45rem 1.4rem;
+  border-radius: 999px;
+  /* Top-light sheen without overflow:hidden, so the magnetic CTA never clips */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    var(--glass-shadow);
+}
+
+/* ── Brand ── */
+.nav__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+/* ── Desktop links ── */
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  color: var(--ink-soft);
+  transition:
+    color 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out);
+}
+
+.nav__link:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.nav__link.is-active {
+  color: var(--ink);
+}
+
+/* Animated gradient underline — shared layoutId slides it between links */
+.nav__underline {
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--grad-accent);
+}
+
+/* ── Status + CTA ── */
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.nav__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.nav__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-c);
+  animation: nav-pulse 2.6s var(--ease-glass) infinite;
+}
+
+@keyframes nav-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(53, 224, 184, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(53, 224, 184, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(53, 224, 184, 0);
+  }
+}
+
+.nav__cta {
+  padding: 0.55rem 1.3rem;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+/* ── Hamburger (mobile only) ── */
+.nav__toggle {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.nav__toggle-line {
+  width: 18px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--ink);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.nav__toggle.is-open .nav__toggle-line:first-of-type {
+  transform: translateY(3.5px) rotate(45deg);
+}
+
+.nav__toggle.is-open .nav__toggle-line:last-of-type {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+
+/* ── Mobile glass sheet ── */
+.nav__sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 6vh, 3.5rem);
+  padding: 6rem var(--gutter) 3rem;
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  backdrop-filter: blur(32px) saturate(160%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s var(--ease-out),
+    visibility 0s 0.5s;
+}
+
+.nav__sheet.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.5s var(--ease-out),
+    visibility 0s;
+}
+
+.nav__sheet-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav__sheet-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.15;
+  text-decoration: none;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.55s var(--ease-out),
+    transform 0.55s var(--ease-out);
+}
+
+.nav__sheet.is-open .nav__sheet-link {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.1s + var(--i, 0) * 0.07s);
+}
+
+.nav__sheet-link.is-active {
+  background: var(--grad-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nav__sheet-num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+}
+
+/* Numbers stay inky even when the active label goes gradient */
+.nav__sheet-link.is-active .nav__sheet-num {
+  -webkit-text-fill-color: var(--ink-mute);
+}
+
+.nav__sheet-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.55s var(--ease-out),
+    transform 0.55s var(--ease-out);
+}
+
+.nav__sheet.is-open .nav__sheet-footer {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.5s;
+}
+
+/* ── Responsive ── */
+@media (max-width: 899.98px) {
+  .nav__status {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .nav__sheet {
+    display: none;
+  }
+}
+
+@media (max-width: 719.98px) {
+  .nav__pill {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.4rem 0.5rem 0.4rem 1.2rem;
+  }
+
+  .nav__links,
+  .nav__actions {
+    display: none;
+  }
+
+  .nav__toggle {
+    display: inline-flex;
+  }
+}
+
+/* Reduced motion: no sheet slide, no stagger, no pulse ring */
+@media (prefers-reduced-motion: reduce) {
+  .nav__sheet-link,
+  .nav__sheet-footer {
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .nav__status-dot {
+    animation: none;
+  }
+}

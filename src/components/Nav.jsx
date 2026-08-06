@@ -1,100 +1,163 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { identity, nav } from '../data/content'
-import { useStore } from '../store/useStore'
 import { scrollTo } from '../hooks/useSmoothScroll'
+import { Magnetic } from '../motion/magnetic'
+import '../styles/nav.css'
 
 export function Nav() {
-  const section = useStore((s) => s.section)
-  const progress = useStore((s) => s.progress)
-  const entered = useStore((s) => s.entered)
+  const [active, setActive] = useState(nav[0]?.id ?? 'hero')
   const [open, setOpen] = useState(false)
+  const toggleRef = useRef(null)
+  const reduceMotion = useReducedMotion()
 
-  // Lock the page while the mobile sheet is open, and close it on Escape.
+  /* Track which [data-section] is crossing the middle of the viewport. */
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    document.documentElement.classList.toggle('menu-open', open)
+    const sections = Array.from(document.querySelectorAll('[data-section]'))
+    if (!sections.length) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.dataset.section)
+        }
+      },
+      { rootMargin: '-42% 0px -52% 0px', threshold: 0 },
+    )
+    sections.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
+  /* While the mobile sheet is open: close on Escape, lock page scroll. */
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    const prevOverflow = document.documentElement.style.overflow
+    document.documentElement.style.overflow = 'hidden'
     return () => {
-      window.removeEventListener('keydown', onKey)
-      document.documentElement.classList.remove('menu-open')
+      document.removeEventListener('keydown', onKey)
+      document.documentElement.style.overflow = prevOverflow
     }
   }, [open])
 
-  const go = (id) => (e) => {
-    e.preventDefault()
+  /* Growing past the mobile breakpoint discards the sheet. */
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 720px)')
+    const onChange = (event) => {
+      if (event.matches) setOpen(false)
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  const goTo = (id) => (event) => {
+    event.preventDefault()
     setOpen(false)
-    const el = document.getElementById(id)
-    if (el) scrollTo(el, { offset: 0 })
+    scrollTo(document.getElementById(id))
   }
+
+  const mailto = `mailto:${identity.email}`
+
+  const statusBadge = (
+    <span className="nav__status">
+      <span className="nav__status-dot" aria-hidden="true" />
+      Available
+    </span>
+  )
 
   return (
     <>
-      <header className={`nav ${progress > 0.02 ? 'is-scrolled' : ''}`} inert={!entered || undefined}>
-        <a className="nav__brand" href="#hero" onClick={go('hero')} data-magnetic="0.2">
-          <span className="nav__mark" aria-hidden="true" />
-          <span className="nav__name">{identity.short}</span>
-          <span className="nav__slash">/</span>
-          <span className="nav__role">{identity.role}</span>
-        </a>
-
-        <nav className="nav__links" aria-label="Sections">
-          {nav.map((item, i) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={go(item.id)}
-              className={section === item.id ? 'is-active' : ''}
-              aria-current={section === item.id ? 'true' : undefined}
-            >
-              <span className="nav__idx">{String(i + 1).padStart(2, '0')}</span>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        {identity.available ? (
-          <a className="nav__status" href={`mailto:${identity.email}`}>
-            <span className="pulse" aria-hidden="true" />
-            Available for work
+      <motion.header
+        className="nav"
+        initial={reduceMotion ? false : { y: -36, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="nav__pill glass glass--strong">
+          <a className="nav__brand" href="#hero" onClick={goTo('hero')}>
+            {identity.short}
           </a>
-        ) : null}
 
-        <button
-          className={`nav__burger ${open ? 'is-open' : ''}`}
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-        >
-          <span />
-          <span />
-        </button>
-      </header>
+          <nav className="nav__links" aria-label="Primary">
+            {nav.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`nav__link${active === item.id ? ' is-active' : ''}`}
+                aria-current={active === item.id ? 'true' : undefined}
+                onClick={goTo(item.id)}
+              >
+                {item.label}
+                {active === item.id && (
+                  <motion.span
+                    className="nav__underline"
+                    layoutId="nav-underline"
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 340, damping: 32 }
+                    }
+                  />
+                )}
+              </a>
+            ))}
+          </nav>
 
-      {/* `inert` (not `hidden`) — the sheet must stay displayed for its opacity
-          transition, but must not be focusable or announced while closed. */}
-      <div id="mobile-menu" className={`sheet ${open ? 'is-open' : ''}`} inert={!open || undefined}>
-        <nav className="sheet__links" aria-label="Sections">
+          <div className="nav__actions">
+            {identity.available && statusBadge}
+            <Magnetic intensity={0.35}>
+              <a className="btn btn--primary nav__cta" href={mailto}>
+                Let&apos;s talk
+              </a>
+            </Magnetic>
+          </div>
+
+          <button
+            ref={toggleRef}
+            type="button"
+            className={`nav__toggle${open ? ' is-open' : ''}`}
+            aria-expanded={open}
+            aria-controls="nav-sheet"
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+            <span className="nav__toggle-line" aria-hidden="true" />
+            <span className="nav__toggle-line" aria-hidden="true" />
+          </button>
+        </div>
+      </motion.header>
+
+      <div id="nav-sheet" className={`nav__sheet${open ? ' is-open' : ''}`} inert={!open}>
+        <nav className="nav__sheet-links" aria-label="Menu">
           {nav.map((item, i) => (
             <a
               key={item.id}
               href={`#${item.id}`}
-              onClick={go(item.id)}
+              className={`nav__sheet-link${active === item.id ? ' is-active' : ''}`}
               style={{ '--i': i }}
-              className={section === item.id ? 'is-active' : ''}
+              aria-current={active === item.id ? 'true' : undefined}
+              onClick={goTo(item.id)}
             >
-              <span className="sheet__idx">{String(i + 1).padStart(2, '0')}</span>
+              <span className="nav__sheet-num" aria-hidden="true">
+                0{i + 1}
+              </span>
               {item.label}
             </a>
           ))}
         </nav>
-        <a className="sheet__mail" href={`mailto:${identity.email}`}>
-          {identity.email}
-        </a>
-      </div>
 
-      <div className="progress" aria-hidden="true">
-        <div className="progress__fill" style={{ transform: `scaleX(${progress})` }} />
+        <div className="nav__sheet-footer">
+          {identity.available && statusBadge}
+          <a className="btn btn--primary" href={mailto} onClick={() => setOpen(false)}>
+            Let&apos;s talk
+          </a>
+        </div>
       </div>
     </>
   )

@@ -1,67 +1,88 @@
 import { projects } from '../../data/content'
-import { Reveal } from '../Reveal'
-import { ProjectArt } from '../ProjectArt'
-import { useStore } from '../../store/useStore'
+import { Tilt } from '../../motion/tilt'
+import { Spotlight } from '../../motion/spotlight'
+
+// art.hueA / art.hueB are 0–1 → muted airy pastels for the artwork pane.
+const hsl = (hue, sat = 62, light = 75) => `hsl(${Math.round(hue * 360)}, ${sat}%, ${light}%)`
 
 export function Work() {
-  const setCursor = useStore((s) => s.setCursor)
-
   return (
-    <section id="work" className="section section--work" data-section="work">
-      <div className="shell">
-        <Reveal className="label">
-          <span>03 — Selected work</span>
-        </Reveal>
-
-        <Reveal className="section__head" delay={80}>
-          <h2>
-            Four projects that
-            <em> earned their complexity.</em>
+    <section id="work" className="section work" data-section="work">
+      <div className="section__inner">
+        <header className="work__head">
+          <span className="chip" data-reveal>
+            Selected work
+          </span>
+          <h2 className="h-display work__heading" data-reveal style={{ '--reveal-delay': '0.12s' }}>
+            Built end to end, <span className="text-grad">proven in production</span>.
           </h2>
-        </Reveal>
+        </header>
 
-        <ul className="projects">
+        <ul className="work__list">
           {projects.map((p, i) => (
-            <Reveal as="li" key={p.title} className="project" delay={i * 60} amount={0.12}>
-              <a
-                className="project__link"
-                href={p.href}
-                onMouseEnter={() => setCursor('view')}
-                onMouseLeave={() => setCursor('default')}
-                aria-label={`${p.title} — ${p.role}, ${p.year}`}
-              >
-                <div className="project__art">
-                  <ProjectArt art={p.art} index={p.index} label={`${p.title} artwork`} />
-                </div>
+            <li
+              key={p.title}
+              className="work__item"
+              data-reveal
+              style={{ '--reveal-delay': `${Math.min(i * 0.08, 0.24)}s` }}
+            >
+              <Tilt rotationFactor={4} className="work__tilt">
+                <a
+                  className={`glass glass-sheen work__card${i % 2 === 1 ? ' work__card--flip' : ''}`}
+                  href={p.href}
+                  aria-label={`${p.title} — ${p.role}, ${p.year}. View case study`}
+                  style={{
+                    '--art-a': hsl(p.art.hueA),
+                    '--art-b': hsl(p.art.hueB),
+                    '--art-drift': `${Math.round(16 / p.art.speed)}s`,
+                  }}
+                >
+                  <Spotlight className="work__spotlight" size={300} />
 
-                <div className="project__body">
-                  <div className="project__top">
-                    <span className="project__idx">{p.index}</span>
-                    <span className="project__year">{p.year}</span>
+                  <div className="work__art" aria-hidden="true">
+                    <span className="work__art-index">{p.index}</span>
                   </div>
 
-                  <h3 className="project__title">{p.title}</h3>
-                  <p className="project__role">{p.role}</p>
-                  <p className="project__blurb">{p.blurb}</p>
+                  <div className="work__content">
+                    <p className="work__meta">
+                      <span className="work__meta-index">{p.index}</span>
+                      <span className="work__meta-line" />
+                      <span className="work__meta-year">{p.year}</span>
+                    </p>
 
-                  <ul className="chips">
-                    {p.stack.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
+                    <h3 className="work__title">{p.title}</h3>
+                    <p className="work__role">{p.role}</p>
+                    <p className="work__blurb">{p.blurb}</p>
 
-                  <div className="project__foot">
-                    <span className="project__metric">{p.metric}</span>
-                    <span className="project__cta">
-                      Case study
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7">
-                        <path d="M5 12h14m0 0-6-6m6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
+                    <ul className="work__stack">
+                      {p.stack.map((tech) => (
+                        <li className="work__tag" key={tech}>
+                          {tech}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="work__foot">
+                      <span className="work__metric text-grad">{p.metric}</span>
+                      <span className="work__cta">
+                        View case
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="15"
+                          height="15"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          aria-hidden="true"
+                        >
+                          <path d="M5 12h14m0 0-6-6m6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </a>
-            </Reveal>
+                </a>
+              </Tilt>
+            </li>
           ))}
         </ul>
       </div>

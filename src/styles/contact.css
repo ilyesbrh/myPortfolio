@@ -1,0 +1,229 @@
+/* ── Contact — closing invitation + site footer ──────────────────────── */
+
+.contact__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.contact__inner > .chip {
+  margin-bottom: 1.75rem;
+}
+
+.contact__title {
+  font-size: var(--step-4);
+  max-width: 16ch;
+  text-wrap: balance;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+
+/* ── Giant mailto ── */
+.contact__email-wrap {
+  max-width: 100%;
+}
+
+.contact__email {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 0.85rem + 3.2vw, 3.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-sm);
+}
+
+/* Gradient underline that stretches on hover */
+.contact__email::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.1em;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--grad-accent);
+  opacity: 0.45;
+  transform: scaleX(0.35);
+  transform-origin: left center;
+  transition:
+    transform 0.7s var(--ease-out),
+    opacity 0.7s var(--ease-out);
+}
+
+.contact__email:hover::after,
+.contact__email:focus-visible::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* ── Availability note ── */
+.contact__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.contact__status-dot {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-c);
+  box-shadow: 0 0 0 3px rgba(53, 224, 184, 0.18);
+}
+
+.contact__status-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(53, 224, 184, 0.55);
+  animation: contact-ping 2.6s var(--ease-glass) infinite;
+}
+
+@keyframes contact-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* ── Social pills ── */
+.contact__socials {
+  list-style: none;
+  margin: clamp(2.75rem, 6vw, 4.25rem) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.8rem, 2vw, 1.1rem);
+}
+
+.contact__social-item {
+  display: inline-flex;
+}
+
+/* Nested selector so the pill radius wins over .glass regardless of
+   stylesheet import order */
+.contact__socials .contact__social {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  min-height: 44px;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  text-decoration: none;
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out);
+}
+
+.contact__socials .contact__social:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 24px 50px -18px rgba(76, 62, 148, 0.32);
+}
+
+.contact__social-label {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.contact__social-handle {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+.footer {
+  position: relative;
+  border-top: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+.footer__inner {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 1.75rem) var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.75rem;
+}
+
+.footer__copy,
+.footer__credit {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.04em;
+  color: var(--ink-mute);
+}
+
+.footer__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.55rem 1.2rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    color 0.35s var(--ease-out);
+}
+
+.footer__top:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
+}
+
+.footer__top-arrow {
+  transition: transform 0.35s var(--ease-out);
+}
+
+.footer__top:hover .footer__top-arrow {
+  transform: translateY(-2px);
+}
+
+/* base.css already neutralizes animations globally under reduced motion;
+   this makes the intent explicit for the pulsing dot */
+@media (prefers-reduced-motion: reduce) {
+  .contact__status-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
