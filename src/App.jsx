@@ -22,9 +22,16 @@ export default function App() {
   // inside the window just reassigns this — the dialog itself never remounts.
   const [openProject, setOpenProject] = useState(null)
   const triggerRef = useRef(null)
+  // The project whose card/row OPENED the window. The morph layoutId stays
+  // pinned to this for the window's whole lifetime — switching projects
+  // inside must never re-target the shared layoutId, or Motion releases the
+  // previous source element without restoring it and cards/rows are left
+  // stuck invisible (the "only one project displays" bug).
+  const morphRef = useRef(null)
 
   const openShowcase = (project, triggerEl) => {
     triggerRef.current = triggerEl ?? null
+    morphRef.current = project.index
     setOpenProject(project)
   }
 
@@ -50,6 +57,7 @@ export default function App() {
           <ProjectShowcase
             key="project-showcase"
             project={openProject}
+            morphIndex={morphRef.current}
             onClose={() => setOpenProject(null)}
             onSwitch={setOpenProject}
             restoreFocusTo={triggerRef.current}

@@ -326,11 +326,11 @@
 /* Thin gradient keyline — an index marker in the project's palette, and the
    layoutId morph anchor that grows into the showcase's header art strip. */
 .work__row-key {
-  width: 3px;
+  width: 4px;
   height: clamp(2.4rem, 4.5vw, 3.2rem);
   border-radius: 999px;
   background: linear-gradient(180deg, var(--art-a), var(--art-b));
-  opacity: 0.7;
+  opacity: 0.85;
   transition: opacity 0.45s var(--ease-glass);
 }
 

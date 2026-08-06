@@ -41,7 +41,7 @@ const CloseIcon = () => (
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-export function ProjectShowcase({ project, onClose, onSwitch, restoreFocusTo }) {
+export function ProjectShowcase({ project, morphIndex, onClose, onSwitch, restoreFocusTo }) {
   const reduced = useReducedMotion()
   const paneRef = useRef(null)
   const closeBtnRef = useRef(null)
@@ -213,13 +213,30 @@ export function ProjectShowcase({ project, onClose, onSwitch, restoreFocusTo }) 
             </button>
           </div>
 
-          {/* ── Header art strip — the morph target ── */}
+          {/* ── Header art strip — the morph target ──
+              The layoutId is pinned to the project that OPENED the window
+              (morphIndex), never the currently displayed one. Re-targeting a
+              shared layoutId mid-flight makes Motion release the old source
+              element without restoring it — every project you visited would
+              leave its card/row stuck invisible. Switching projects instead
+              crossfades the gradient fill inside this one stable strip. */}
           <motion.div
             className="showcase__art"
-            layoutId={reduced ? undefined : `art-${project.index}`}
-            style={artVars(project, MUTED_ART)}
+            layoutId={reduced ? undefined : `art-${morphIndex ?? project.index}`}
             aria-hidden="true"
-          />
+          >
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={project.index}
+                className="showcase__art-fill"
+                style={artVars(project, MUTED_ART)}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, ease: EASE }}
+              />
+            </AnimatePresence>
+          </motion.div>
 
           {/* ── Body ── */}
           <div className="showcase__body">
