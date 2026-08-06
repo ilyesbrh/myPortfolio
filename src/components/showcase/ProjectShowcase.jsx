@@ -59,23 +59,25 @@ export function ProjectShowcase({ project, onClose, onSwitch, restoreFocusTo }) 
     setShotIndex(0)
   }, [project.index])
 
-  // Fairy-dust burst — fires from the window's own center (stable the
-  // instant the window fades in, unlike the morphing art strip, which is
-  // still mid-FLIP) on open and again on every project switch.
-  const fireBurst = () => {
+  // Fairy-dust shimmer — light motes rise off the window's top edge, glints
+  // catch on it. The rect is read from the pane itself (stable the instant
+  // the window mounts, unlike the morphing art strip, which is mid-FLIP);
+  // the hues keep the particles in the open project's own palette.
+  const fireBurst = (intensity = 1) => {
     if (reduced) return
     const rect = paneRef.current?.getBoundingClientRect()
     if (!rect) return
     setBurst({
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height * 0.24,
+      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+      hues: [project.art.hueA, project.art.hueB],
+      intensity,
       key: `${Date.now()}-${Math.random()}`,
     })
   }
 
   // One-time "open" burst.
   useEffect(() => {
-    fireBurst()
+    fireBurst(1)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -89,7 +91,8 @@ export function ProjectShowcase({ project, onClose, onSwitch, restoreFocusTo }) 
       mountedRef.current = true
       return
     }
-    fireBurst()
+    // Quieter than the opening shimmer — a switch is a smaller event.
+    fireBurst(0.6)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project.index])
 
