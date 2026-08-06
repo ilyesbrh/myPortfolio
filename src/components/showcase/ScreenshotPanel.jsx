@@ -5,7 +5,7 @@
 // sidebar blocks, content lines of varying width. Nothing here is an image.
 
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { artVars, slugify } from './showcase-utils'
+import { artVars, MUTED_ART, slugify } from './showcase-utils'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -55,7 +55,7 @@ export function ScreenshotPanel({ project, shotIndex, onShotChange }) {
   const isMobile = active?.label === 'Mobile'
 
   return (
-    <div className="showcase__shots" style={artVars(project)}>
+    <div className="showcase__shots" style={artVars(project, MUTED_ART)}>
       <div className="showcase__browser">
         <div className="showcase__browser-bar">
           <span className="showcase__browser-dot" aria-hidden="true" />

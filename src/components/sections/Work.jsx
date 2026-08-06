@@ -118,26 +118,23 @@ export function Work({ onOpenProject }) {
               >
                 <span className="work__row-num">{p.index}</span>
 
-                {/* Carries the shared layoutId when no art pane exists — the
-                    swatch itself is what morphs into the showcase's header
-                    art strip for index rows. */}
+                {/* The morph anchor for rows without an art pane: a thin
+                    gradient keyline that grows into the showcase's header
+                    art strip. Reads as an index marker, not an app icon. */}
                 <motion.span
-                  className="work__row-swatch"
+                  className="work__row-key"
                   layoutId={reduced ? undefined : `art-${p.index}`}
                   aria-hidden="true"
                 />
 
                 <span className="work__row-main">
                   <span className="work__row-title">{p.title}</span>
-                  <span className="work__row-role">{p.role}</span>
-                </span>
-
-                <span className="work__row-stack" aria-hidden="true">
-                  {p.stack.slice(0, 3).join(' · ')}
+                  <span className="work__row-role">
+                    {p.role} · {p.year}
+                  </span>
                 </span>
 
                 <span className="work__row-metric">{p.metric}</span>
-                <span className="work__row-year">{p.year}</span>
 
                 <span className="work__row-arrow" aria-hidden="true">
                   <Arrow size={16} />

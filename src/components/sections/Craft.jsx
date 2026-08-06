@@ -30,19 +30,19 @@ export function Craft() {
           ))}
         </div>
 
-        {/* Process — a numbered rail sitting on hairlines, no badges. */}
-        <ol className="craft__process" aria-label="How I work">
-          {process.map((step, i) => (
-            <li
-              key={step.k}
-              className="craft__step"
-              data-reveal
-              style={{ '--reveal-delay': `${0.08 + i * 0.1}s` }}
-            >
-              <span className="craft__step-num" aria-hidden="true">
-                {step.k}
-              </span>
-              <h4 className="craft__step-title">{step.t}</h4>
+        {/* Process — one divided pane, the same instrument-panel structure
+            as the About stat rail, so the two rails rhyme across the page.
+            (Replaced a stepper of four floating columns with oversized ghost
+            numerals — it read as a template widget.) */}
+        <ol className="glass craft__process" aria-label="How I work" data-reveal>
+          {process.map((step) => (
+            <li key={step.k} className="craft__step">
+              <h4 className="craft__step-title">
+                <span className="craft__step-num" aria-hidden="true">
+                  {step.k}
+                </span>
+                {step.t}
+              </h4>
               <p className="craft__step-desc">{step.d}</p>
             </li>
           ))}

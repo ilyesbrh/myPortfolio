@@ -42,10 +42,12 @@ html.is-showcase-open .contact__status-dot::after {
   inset: 0;
   z-index: 301;
   pointer-events: none;
+  /* Mostly white light with only a breath of violet — a saturated colour
+     glow at viewport scale was part of what made the popup read as candy. */
   background: radial-gradient(
     52% 48% at 50% 42%,
-    rgba(124, 92, 255, 0.32),
-    rgba(47, 184, 255, 0.15) 52%,
+    rgba(255, 255, 255, 0.3),
+    rgba(124, 92, 255, 0.09) 52%,
     transparent 78%
   );
   opacity: 0;

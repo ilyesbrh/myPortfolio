@@ -14,7 +14,7 @@ import { projects } from '../../data/content'
 import { stopScroll, startScroll } from '../../hooks/useSmoothScroll'
 import { FairyDust } from './FairyDust'
 import { ScreenshotPanel } from './ScreenshotPanel'
-import { artVars, slugify } from './showcase-utils'
+import { artVars, MUTED_ART, slugify } from './showcase-utils'
 import '../../styles/showcase.css'
 
 const EASE = [0.22, 1, 0.36, 1]
@@ -217,7 +217,7 @@ export function ProjectShowcase({ project, onClose, onSwitch, restoreFocusTo }) 
           <motion.div
             className="showcase__art"
             layoutId={reduced ? undefined : `art-${project.index}`}
-            style={artVars(project)}
+            style={artVars(project, MUTED_ART)}
             aria-hidden="true"
           />
 

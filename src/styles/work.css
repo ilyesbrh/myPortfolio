@@ -270,48 +270,40 @@
   border-bottom: 1px solid rgba(28, 26, 46, 0.12);
 }
 
-/* Hover feedback is deliberately composited-only: no padding/margin
-   transitions (they relayout the whole row every frame) and no backdrop-filter
-   appearing on hover (that promotes and demotes a render surface on every
-   pointer enter/leave, which stutters on a long list). A background tint plus
-   transforms gets the same read for free. */
+/* Hover feedback is deliberately composited-only (opacity + transform).
+   No white card materialising, no filled button — those turned the list
+   back into floating widgets. Instead the row's own art gradient washes in
+   at whisper opacity behind the text.                                    */
 .work__row {
   position: relative;
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 0.9fr) auto auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: clamp(1rem, 2.5vw, 2.25rem);
-  padding: clamp(1.15rem, 2.4vw, 1.75rem) clamp(0.6rem, 1.5vw, 1.25rem);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding: clamp(1.4rem, 3vw, 2rem) clamp(0.6rem, 1.5vw, 1.25rem);
   color: inherit;
   text-decoration: none;
   border-radius: var(--radius-md);
-  transition:
-    background-color 0.45s var(--ease-glass),
-    box-shadow 0.45s var(--ease-out);
 }
 
-.work__row:hover {
-  background: rgba(255, 255, 255, 0.34);
-  box-shadow: var(--shadow-contact), var(--shadow-mid);
+/* Children paint above the wash (both positioned, ::before is earlier in
+   tree order). */
+.work__row > * {
+  position: relative;
 }
 
-/* Accent bar wipes in from the left edge instead of nudging the padding. */
 .work__row::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 12%;
-  bottom: 12%;
-  width: 2px;
-  border-radius: 999px;
-  background: var(--grad-accent);
-  transform: scaleY(0);
-  transform-origin: center;
-  transition: transform 0.45s var(--ease-out);
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, var(--art-a), transparent 55%, var(--art-b));
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-glass);
 }
 
 .work__row:hover::before {
-  transform: scaleY(1);
+  opacity: 0.14;
 }
 
 .work__row:focus-visible {
@@ -331,38 +323,34 @@
   transform: translateX(6px);
 }
 
-/* Colour swatch pulled from the project's own art palette — the only hint of
-   the artwork until you open it. Grows and gains depth on hover. */
-.work__row-swatch {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, var(--art-a), var(--art-b));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
-  transition:
-    transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1),
-    box-shadow 0.5s var(--ease-out);
+/* Thin gradient keyline — an index marker in the project's palette, and the
+   layoutId morph anchor that grows into the showcase's header art strip. */
+.work__row-key {
+  width: 3px;
+  height: clamp(2.4rem, 4.5vw, 3.2rem);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--art-a), var(--art-b));
+  opacity: 0.7;
+  transition: opacity 0.45s var(--ease-glass);
 }
 
-.work__row:hover .work__row-swatch {
-  transform: scale(1.18) rotate(-4deg);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
-    var(--shadow-mid);
+.work__row:hover .work__row-key {
+  opacity: 1;
 }
 
 .work__row-main {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.3rem;
   min-width: 0;
   transition: transform 0.45s var(--ease-out);
 }
 
+/* The title carries the row — editorial list, not a data table. */
 .work__row-title {
   font-family: var(--font-display);
-  font-size: var(--step-1);
-  line-height: 1.1;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem);
+  line-height: 1.05;
   color: var(--ink);
 }
 
@@ -374,15 +362,6 @@
   color: var(--ink-mute);
 }
 
-.work__row-stack {
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  color: var(--ink-mute);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .work__row-metric {
   font-family: var(--font-mono);
   font-size: var(--step-0);
@@ -391,42 +370,19 @@
   white-space: nowrap;
 }
 
-.work__row-year {
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  color: var(--ink-mute);
-}
-
+/* Just the glyph — no circle, no fill. It slides and inks on hover. */
 .work__row-arrow {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
   color: var(--ink-mute);
   transition:
     transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 0.45s var(--ease-glass),
     color 0.45s var(--ease-glass);
 }
 
 .work__row:hover .work__row-arrow {
-  transform: translateX(3px);
-  background: var(--grad-accent);
-  color: #fff;
-}
-
-/* ── Responsive ── */
-@media (max-width: 1000px) {
-  .work__row {
-    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
-    gap: 1rem 1.25rem;
-  }
-
-  .work__row-stack,
-  .work__row-year {
-    display: none;
-  }
+  transform: translateX(5px);
+  color: var(--ink);
 }
 
 @media (max-width: 900px) {
@@ -445,11 +401,10 @@
 
 @media (max-width: 620px) {
   .work__row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    row-gap: 0.5rem;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 1rem;
   }
 
-  .work__row-swatch,
   .work__row-metric {
     display: none;
   }
