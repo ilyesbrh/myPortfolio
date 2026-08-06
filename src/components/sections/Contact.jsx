@@ -10,81 +10,84 @@ export function Contact() {
   return (
     <>
       <section id="contact" className="section contact" data-section="contact">
-        <div className="section__inner contact__inner">
-          <span className="chip" data-reveal>
-            Contact
-          </span>
-
-          <h2 className="contact__title h-display">
-            <TextEffect as="span" per="word" preset="blur-slide" delay={0.1}>
-              {"Let's build"}
-            </TextEffect>{' '}
-            <TextEffect
-              as="span"
-              per="word"
-              preset="blur-slide"
-              delay={0.45}
-              className="text-grad"
-            >
-              something
-            </TextEffect>
-          </h2>
-
-          <div
-            className="contact__email-wrap"
-            data-reveal
-            style={{ '--reveal-delay': '0.15s' }}
-          >
-            <Magnetic intensity={0.3}>
-              <a className="contact__email" href={`mailto:${identity.email}`}>
-                <TextShimmer as="span" duration={3}>
-                  {identity.email}
-                </TextShimmer>
-              </a>
-            </Magnetic>
-          </div>
-
-          {identity.available && (
-            <p
-              className="contact__status"
-              data-reveal
-              style={{ '--reveal-delay': '0.25s' }}
-            >
-              <span className="contact__status-dot" aria-hidden="true" />
-              Currently available for new projects
+        <div className="section__inner section__inner--wide">
+          <header className="section__head contact__head">
+            <p className="section__eyebrow" data-reveal>
+              <span className="section__num">05</span> Contact
             </p>
-          )}
+          </header>
 
-          <ul className="contact__socials">
-            {socials.map((social, i) => {
-              const isMail = social.href.startsWith('mailto:')
-              return (
-                <li
-                  key={social.label}
-                  className="contact__social-item"
-                  data-reveal
-                  style={{ '--reveal-delay': `${0.2 + i * 0.08}s` }}
+          {/* Left: the ask. Right: the channels. A centred column was the most
+              interchangeable closing section on the page. */}
+          <div className="contact__grid">
+            <div className="contact__lead">
+              <h2 className="contact__title h-display">
+                <TextEffect as="span" per="word" preset="blur-slide" delay={0.1}>
+                  {"Let's build"}
+                </TextEffect>{' '}
+                <TextEffect
+                  as="span"
+                  per="word"
+                  preset="blur-slide"
+                  delay={0.45}
+                  className="text-alt"
                 >
-                  <Magnetic intensity={0.3}>
+                  something
+                </TextEffect>
+              </h2>
+
+              <div
+                className="contact__email-wrap"
+                data-reveal
+                style={{ '--reveal-delay': '0.15s' }}
+              >
+                <Magnetic intensity={0.3}>
+                  <a className="contact__email" href={`mailto:${identity.email}`}>
+                    <TextShimmer as="span" duration={3}>
+                      {identity.email}
+                    </TextShimmer>
+                  </a>
+                </Magnetic>
+              </div>
+
+              {identity.available && (
+                <p
+                  className="contact__status"
+                  data-reveal
+                  style={{ '--reveal-delay': '0.25s' }}
+                >
+                  <span className="contact__status-dot" aria-hidden="true" />
+                  Currently available for new projects
+                </p>
+              )}
+            </div>
+
+            <ul className="contact__socials">
+              {socials.map((social, i) => {
+                const isMail = social.href.startsWith('mailto:')
+                return (
+                  <li
+                    key={social.label}
+                    className="contact__social-item"
+                    data-reveal
+                    style={{ '--reveal-delay': `${0.2 + i * 0.07}s` }}
+                  >
                     <a
-                      className="contact__social glass glass-sheen"
+                      className="contact__social"
                       href={social.href}
-                      {...(isMail
-                        ? {}
-                        : { target: '_blank', rel: 'noopener noreferrer' })}
+                      {...(isMail ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                     >
-                      <span className="contact__social-label">
-                        {social.label}
-                      </span>
-                      <span className="contact__social-handle">
-                        {social.handle}
+                      <span className="contact__social-label">{social.label}</span>
+                      <span className="contact__social-handle">{social.handle}</span>
+                      <span className="contact__social-arrow" aria-hidden="true">
+                        ↗
                       </span>
                     </a>
-                  </Magnetic>
-                </li>
-              )
-            })}
-          </ul>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
         </div>
       </section>
 

@@ -1,136 +1,99 @@
-/* ── Craft section — skill columns + process timeline ────────────────── */
+/* ── Craft — one divided pane for the stack, a numbered rail for process ── */
 
-/* Header */
 .craft__head {
   max-width: 46rem;
-  margin-bottom: clamp(3rem, 7vh, 4.5rem);
 }
 
 .craft__title {
-  margin-top: 1.4rem;
   font-size: var(--step-3);
   text-wrap: balance;
 }
 
-/* ── Skill columns ── */
-.craft__columns {
+/* ── Stack pane ── */
+.craft__panel {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(1.25rem, 2.5vw, 2rem);
-  align-items: stretch;
-}
-
-.craft__tilt {
-  display: block;
-  height: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: clamp(1.75rem, 3.5vw, 3rem);
+  gap: 0;
 }
 
 .craft__col {
-  height: 100%;
-  padding: clamp(1.75rem, 3vw, 2.5rem);
+  position: relative;
+  z-index: 1;
+  padding: clamp(0.5rem, 1.5vw, 1rem) clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.craft__col + .craft__col::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(28, 26, 46, 0.16) 18%,
+    rgba(28, 26, 46, 0.16) 82%,
+    transparent
+  );
 }
 
 .craft__col-title {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-weight: 400;
-  font-size: var(--step-1);
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  margin-bottom: 1.4rem;
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-a);
+  margin-bottom: 1.5rem;
 }
 
 .craft__list {
   list-style: none;
   padding: 0;
-  display: grid;
-  gap: 0.85rem;
+  margin: 0;
 }
 
+/* Hairline-separated rows rather than bulleted dots — the list itself
+   becomes the texture. */
 .craft__item {
-  display: flex;
-  align-items: baseline;
-  gap: 0.7rem;
+  padding: 0.7rem 0;
   font-size: var(--step-0);
   color: var(--ink-soft);
-  line-height: 1.45;
+  line-height: 1.4;
+  border-top: 1px solid rgba(28, 26, 46, 0.09);
 }
 
-.craft__dot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--grad-accent);
-  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.1);
-  transform: translateY(-2px);
+.craft__item:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 
-/* ── Process timeline ── */
+/* ── Process rail ── */
 .craft__process {
   position: relative;
   list-style: none;
   padding: 0;
-  margin-top: clamp(4.5rem, 10vh, 7rem);
+  margin: clamp(3.5rem, 8vh, 6rem) 0 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-/* Thin gradient line threading through the badges */
-.craft__process::before {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  top: 26px; /* badge half-height */
-  left: 26px;
-  right: 0;
-  height: 2px;
-  background: var(--grad-accent);
-  opacity: 0.45;
-  -webkit-mask: linear-gradient(90deg, #000 0%, #000 88%, transparent);
-  mask: linear-gradient(90deg, #000 0%, #000 88%, transparent);
-}
-
 .craft__step {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(28, 26, 46, 0.18);
 }
 
-/* Gradient-ring badge */
-.craft__badge {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  padding: 2px;
-  border-radius: 50%;
-  background: var(--grad-accent);
-  box-shadow: 0 10px 24px -12px rgba(124, 92, 255, 0.5);
-}
-
-.craft__badge-inner {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: 0.06em;
-  color: var(--ink-soft);
-}
-
-.craft__step-body {
-  display: grid;
-  gap: 0.45rem;
-  max-width: 15rem;
+.craft__step-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1;
+  color: var(--accent-a);
+  opacity: 0.55;
+  margin-bottom: 0.9rem;
 }
 
 .craft__step-title {
@@ -139,45 +102,51 @@
   font-size: var(--step-1);
   letter-spacing: -0.01em;
   color: var(--ink);
+  margin-bottom: 0.45rem;
 }
 
 .craft__step-desc {
   font-size: var(--step--1);
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--ink-mute);
+  max-width: 22rem;
 }
 
 /* ── Responsive ── */
 @media (max-width: 900px) {
-  .craft__columns {
+  .craft__panel {
     grid-template-columns: 1fr;
+    row-gap: 2rem;
+  }
+
+  .craft__col + .craft__col::before {
+    left: clamp(1.25rem, 3vw, 2.5rem);
+    right: clamp(1.25rem, 3vw, 2.5rem);
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(28, 26, 46, 0.16) 18%,
+      rgba(28, 26, 46, 0.16) 82%,
+      transparent
+    );
+  }
+
+  .craft__col + .craft__col {
+    padding-top: 2rem;
   }
 
   .craft__process {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 34rem) {
+  .craft__process {
     grid-template-columns: 1fr;
-    gap: 2.25rem;
-  }
-
-  /* Line turns vertical, running through the badge centers */
-  .craft__process::before {
-    top: 26px;
-    bottom: 26px;
-    left: 25px;
-    right: auto;
-    width: 2px;
-    height: auto;
-    -webkit-mask: linear-gradient(180deg, #000 0%, #000 88%, transparent);
-    mask: linear-gradient(180deg, #000 0%, #000 88%, transparent);
-  }
-
-  .craft__step {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 1.25rem;
-  }
-
-  .craft__step-body {
-    max-width: 30rem;
-    padding-top: 0.35rem;
   }
 }

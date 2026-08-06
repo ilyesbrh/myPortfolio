@@ -169,8 +169,10 @@
   gap: clamp(2rem, 6vh, 3.5rem);
   padding: 6rem var(--gutter) 3rem;
   background: rgba(255, 255, 255, 0.55);
-  -webkit-backdrop-filter: blur(32px) saturate(160%);
-  backdrop-filter: blur(32px) saturate(160%);
+  /* The nav is fixed and always on screen, so this blur recomputes on every
+     scroll frame — the largest radius on the page was the wrong place for it. */
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
   opacity: 0;
   visibility: hidden;
   transition:

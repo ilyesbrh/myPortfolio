@@ -68,10 +68,12 @@
   margin-top: 0.04em;
 }
 
-/* Gradient line: weight contrast instead of italics — cleaner with a grotesque */
+/* Instrument Serif ships one weight, so contrast comes from the italic rather
+   than from font-weight (which would only trigger synthetic bolding). The
+   hero is the one place the gradient fill still earns its keep. */
 .hero__line.text-grad {
-  font-weight: 300;
-  padding-right: 0.04em; /* keep the gradient edge from clipping */
+  font-style: italic;
+  padding-right: 0.06em; /* keep the italic gradient edge from clipping */
 }
 
 .hero__tagline {
@@ -170,8 +172,7 @@
 
 .hero__pill-value {
   font-family: var(--font-display);
-  font-size: 1.55rem;
-  font-weight: 500;
+  font-size: 1.75rem;
   line-height: 1;
 }
 

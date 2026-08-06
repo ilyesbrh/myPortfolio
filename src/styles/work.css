@@ -1,34 +1,26 @@
-/* ── Work — selected projects, large glass showcase cards ────────────── */
+/* ── Work — one feature card carrying the section, then a typographic index ─ */
 
 .work__head {
   max-width: 46rem;
-  margin-bottom: clamp(3rem, 7vh, 5rem);
 }
 
 .work__heading {
-  margin-top: 1.1rem;
   font-size: var(--step-3);
 }
 
-/* ── List ── */
-.work__list {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(2.5rem, 6vh, 4.5rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* ── Feature card ── */
+.work__feature-wrap {
+  margin-bottom: clamp(3.5rem, 8vh, 6rem);
 }
 
 .work__tilt {
   display: block;
 }
 
-/* ── Card — the whole card is a link ── */
-.work__card {
+.work__feature {
   position: relative;
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
+  grid-template-columns: 1.05fr 0.95fr;
   gap: clamp(1.5rem, 3vw, 3rem);
   padding: clamp(1.1rem, 2.2vw, 1.9rem);
   color: inherit;
@@ -39,21 +31,15 @@
     background-color 0.55s var(--ease-glass);
 }
 
-.work__card:hover {
+.work__feature:hover {
   transform: translateY(-6px);
-  background: rgba(255, 255, 255, 0.52);
-  box-shadow: 0 36px 74px -28px rgba(76, 62, 148, 0.42);
+  box-shadow: var(--glass-inner), var(--glass-shadow-lift);
 }
 
 /* base.css :focus-visible sets border-radius: 4px — restore the card radius */
-.work__card:focus-visible {
+.work__feature:focus-visible {
   border-radius: var(--radius-lg);
   outline-offset: 4px;
-}
-
-/* Alternate: art on the right for every second card */
-.work__card--flip .work__art {
-  order: 2;
 }
 
 /* Spotlight glow sits under the content layers */
@@ -70,66 +56,60 @@
 /* ── Artwork pane — pure-CSS gradient panel driven by --art-a / --art-b ── */
 .work__art {
   overflow: hidden;
-  min-height: clamp(300px, 34vh, 420px);
-  border-radius: calc(var(--radius-lg) - 10px);
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12));
+  border-radius: calc(var(--radius-lg) - 8px);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.08));
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
-    inset 0 18px 40px -24px rgba(76, 62, 148, 0.25);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    inset 0 18px 40px -24px rgba(46, 35, 100, 0.3);
 }
 
-/* Drifting colour field — layered radial gradients, oversized so
-   background-position has room to wander. Duration per project (--art-drift). */
+.work__art--feature {
+  min-height: clamp(320px, 38vh, 460px);
+}
+
+/* Drifting colour field — layered radial gradients, oversized so the drift
+   transform never exposes an edge. Duration per project (--art-drift).
+
+   This used to animate `background-position`, which is not a compositable
+   property: every frame repainted the element on the main thread and then
+   re-ran a 20px blur over the repaint — for every card, simultaneously,
+   whether on screen or not. Now it drifts on a composited transform. */
 .work__art::before {
   content: '';
   position: absolute;
-  inset: -14%;
+  inset: -22%;
   background:
     radial-gradient(42% 52% at 22% 26%, var(--art-a), transparent 70%),
     radial-gradient(50% 60% at 78% 28%, var(--art-b), transparent 72%),
     radial-gradient(55% 55% at 66% 84%, var(--art-a), transparent 74%),
     radial-gradient(40% 46% at 24% 78%, var(--art-b), transparent 70%);
-  background-size: 165% 165%;
-  filter: blur(20px) saturate(115%);
+  filter: saturate(115%);
+  will-change: transform;
   animation: work-drift var(--art-drift, 40s) ease-in-out infinite alternate;
 }
 
-/* Glassy light on top of the colour field */
+/* Grain over the artwork too, so the colour field matches the panel surface
+   instead of looking like a smooth render pasted onto a textured card. */
 .work__art::after {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent 42%),
-    radial-gradient(120% 90% at 50% 118%, rgba(255, 255, 255, 0.32), transparent 60%);
+  background-image: var(--grain);
+  background-size: 220px 220px;
+  opacity: 0.2;
   pointer-events: none;
 }
 
 @keyframes work-drift {
-  0% {
-    background-position:
-      0% 0%,
-      100% 12%,
-      88% 100%,
-      12% 88%;
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1.02) rotate(-3deg);
   }
-  50% {
-    background-position:
-      55% 42%,
-      42% 58%,
-      32% 22%,
-      68% 55%;
-  }
-  100% {
-    background-position:
-      100% 88%,
-      0% 100%,
-      12% 0%,
-      100% 24%;
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.08) rotate(3deg);
   }
 }
 
-/* Oversized serif index floating in the artwork */
+/* Oversized index floating in the artwork */
 .work__art-index {
   position: absolute;
   right: 5%;
@@ -138,12 +118,12 @@
   font-family: var(--font-display);
   font-size: clamp(5.5rem, 11vw, 9.5rem);
   line-height: 0.85;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.6);
   mix-blend-mode: overlay;
   user-select: none;
 }
 
-/* ── Content column ── */
+/* ── Feature content column ── */
 .work__content {
   display: flex;
   flex-direction: column;
@@ -175,7 +155,7 @@
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--step-2);
-  line-height: 1.05;
+  line-height: 1.02;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
@@ -195,7 +175,6 @@
   color: var(--ink-soft);
 }
 
-/* Stack — small glass chips */
 .work__stack {
   display: flex;
   flex-wrap: wrap;
@@ -210,14 +189,13 @@
   font-family: var(--font-mono);
   font-size: var(--step--1);
   color: var(--ink-soft);
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.34);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
 }
 
-/* Footer — gradient metric + "View case" affordance */
 .work__foot {
   display: flex;
   align-items: center;
@@ -244,39 +222,220 @@
   font-size: var(--step--1);
   font-weight: 500;
   color: var(--ink);
-  background: var(--glass-bg-strong);
+  background: rgba(255, 255, 255, 0.3);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   transition: background-color 0.45s var(--ease-glass);
 }
 
-.work__card:hover .work__cta {
-  background: rgba(255, 255, 255, 0.85);
+.work__feature:hover .work__cta {
+  background: rgba(255, 255, 255, 0.6);
 }
 
 .work__cta svg {
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.work__card:hover .work__cta svg {
+.work__feature:hover .work__cta svg {
   transform: translateX(4px);
 }
 
-/* ── Responsive — artwork on top, content below ── */
+/* ── Index rows ───────────────────────────────────────────────────────────
+   Deliberately *not* glass. Every element on the page being a frosted card is
+   what flattens the hierarchy; these are hairline rules with the panel only
+   materialising under the cursor.                                          */
+.work__index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(28, 26, 46, 0.12);
+}
+
+.work__row-item {
+  border-bottom: 1px solid rgba(28, 26, 46, 0.12);
+}
+
+/* Hover feedback is deliberately composited-only: no padding/margin
+   transitions (they relayout the whole row every frame) and no backdrop-filter
+   appearing on hover (that promotes and demotes a render surface on every
+   pointer enter/leave, which stutters on a long list). A background tint plus
+   transforms gets the same read for free. */
+.work__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 0.9fr) auto auto auto;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+  padding: clamp(1.15rem, 2.4vw, 1.75rem) clamp(0.6rem, 1.5vw, 1.25rem);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transition:
+    background-color 0.45s var(--ease-glass),
+    box-shadow 0.45s var(--ease-out);
+}
+
+.work__row:hover {
+  background: rgba(255, 255, 255, 0.34);
+  box-shadow: var(--shadow-contact), var(--shadow-mid);
+}
+
+/* Accent bar wipes in from the left edge instead of nudging the padding. */
+.work__row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12%;
+  bottom: 12%;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--grad-accent);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.work__row:hover::before {
+  transform: scaleY(1);
+}
+
+.work__row:focus-visible {
+  border-radius: var(--radius-md);
+  outline-offset: 2px;
+}
+
+.work__row-num {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  transition: transform 0.45s var(--ease-out);
+}
+
+.work__row:hover .work__row-main,
+.work__row:hover .work__row-num {
+  transform: translateX(6px);
+}
+
+/* Colour swatch pulled from the project's own art palette — the only hint of
+   the artwork until you open it. Grows and gains depth on hover. */
+.work__row-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--art-a), var(--art-b));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1),
+    box-shadow 0.5s var(--ease-out);
+}
+
+.work__row:hover .work__row-swatch {
+  transform: scale(1.18) rotate(-4deg);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    var(--shadow-mid);
+}
+
+.work__row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.work__row-title {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.work__row-role {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.work__row-stack {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.work__row-metric {
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.work__row-year {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+}
+
+.work__row-arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--ink-mute);
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.45s var(--ease-glass),
+    color 0.45s var(--ease-glass);
+}
+
+.work__row:hover .work__row-arrow {
+  transform: translateX(3px);
+  background: var(--grad-accent);
+  color: #fff;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1000px) {
+  .work__row {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    gap: 1rem 1.25rem;
+  }
+
+  .work__row-stack,
+  .work__row-year {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
-  .work__card {
+  .work__feature {
     grid-template-columns: 1fr;
   }
 
-  .work__card--flip .work__art {
-    order: 0;
-  }
-
-  .work__art {
+  .work__art--feature {
     min-height: clamp(220px, 32vw, 300px);
   }
 
   .work__art-index {
     font-size: clamp(4.5rem, 16vw, 7rem);
+  }
+}
+
+@media (max-width: 620px) {
+  .work__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 0.5rem;
+  }
+
+  .work__row-swatch,
+  .work__row-metric {
+    display: none;
   }
 }

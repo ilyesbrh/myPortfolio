@@ -1,116 +1,72 @@
-/* ── Animated blob backdrop ──────────────────────────────────────────── */
+/* ── Animated backdrop ────────────────────────────────────────────────────
+   Two composited gradient fields replace what used to be six 55vmax blobs
+   each carrying `filter: blur(90px)`.
+
+   Why: a radial-gradient with a `transparent` stop is *already* a soft
+   falloff. The blur() on top was visually near-redundant but cost a
+   full-screen render surface per blob — on a 1440p display that was six
+   ~1400x1400 surfaces (expanded further by the 90px blur radius), each
+   re-composited every frame because the drift keyframes never stop. Dropping
+   the filter turns the backdrop into two plain composited layers.          */
 
 .bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background:
-    radial-gradient(120% 120% at 50% 0%, var(--bg-soft), var(--bg) 60%);
+  background: radial-gradient(120% 120% at 50% 0%, var(--bg-soft), var(--bg) 60%);
   --px: 0;
   --py: 0;
 }
 
-.bg__blob {
+.bg__field {
   position: absolute;
-  width: 55vmax;
-  height: 55vmax;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.55;
+  /* Overscan so the drift transform never exposes an edge. */
+  inset: -25%;
   will-change: transform;
-  /* parallax lean, composed under the keyframe drift */
+  /* Pointer lean composes with the keyframe drift below: `translate` and
+     `transform` are separate properties, so neither clobbers the other. */
   translate: calc(var(--px) * var(--lean, 2vmax)) calc(var(--py) * var(--lean, 2vmax));
 }
 
-.bg__blob--mint {
-  background: radial-gradient(circle at 35% 35%, var(--blob-mint), transparent 65%);
-  top: -18vmax;
-  left: -12vmax;
-  --lean: 2.4vmax;
-  animation: drift-a 38s ease-in-out infinite alternate;
+.bg__field--warm {
+  --lean: 2.2vmax;
+  opacity: 0.5;
+  background:
+    radial-gradient(30% 34% at 14% 18%, var(--blob-mint), transparent 68%),
+    radial-gradient(34% 38% at 82% 22%, var(--blob-sky), transparent 70%),
+    radial-gradient(26% 30% at 74% 84%, var(--blob-lemon), transparent 66%);
+  animation: field-a 54s ease-in-out infinite alternate;
 }
 
-.bg__blob--sky {
-  background: radial-gradient(circle at 60% 40%, var(--blob-sky), transparent 65%);
-  top: -10vmax;
-  right: -16vmax;
-  --lean: 1.6vmax;
-  animation: drift-b 46s ease-in-out infinite alternate;
-}
-
-.bg__blob--lavender {
-  background: radial-gradient(circle at 50% 50%, var(--blob-lavender), transparent 65%);
-  top: 30%;
-  left: 20%;
-  width: 62vmax;
-  height: 62vmax;
-  opacity: 0.45;
+.bg__field--cool {
   --lean: 3vmax;
-  animation: drift-c 52s ease-in-out infinite alternate;
+  opacity: 0.42;
+  background:
+    radial-gradient(38% 42% at 30% 60%, var(--blob-lavender), transparent 70%),
+    radial-gradient(30% 34% at 8% 88%, var(--blob-peach), transparent 66%),
+    radial-gradient(28% 32% at 92% 66%, var(--blob-rose), transparent 68%);
+  animation: field-b 68s ease-in-out infinite alternate;
 }
 
-.bg__blob--peach {
-  background: radial-gradient(circle at 45% 55%, var(--blob-peach), transparent 65%);
-  bottom: -20vmax;
-  left: -10vmax;
-  --lean: 2vmax;
-  animation: drift-b 44s ease-in-out infinite alternate-reverse;
-}
-
-.bg__blob--rose {
-  background: radial-gradient(circle at 50% 45%, var(--blob-rose), transparent 65%);
-  bottom: -16vmax;
-  right: -14vmax;
-  opacity: 0.4;
-  --lean: 2.6vmax;
-  animation: drift-a 58s ease-in-out infinite alternate-reverse;
-}
-
-.bg__blob--lemon {
-  background: radial-gradient(circle at 50% 50%, var(--blob-lemon), transparent 62%);
-  top: 55%;
-  right: 8%;
-  width: 34vmax;
-  height: 34vmax;
-  opacity: 0.35;
-  --lean: 1.2vmax;
-  animation: drift-c 40s ease-in-out infinite alternate;
-}
-
-@keyframes drift-a {
-  0% {
-    transform: translate(0, 0) scale(1);
+/* Scale stays inside a narrow band: a composited layer is rastered once at a
+   single scale, so large scale swings are what make a promoted layer look
+   soft or force a re-raster. */
+@keyframes field-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
   }
-  50% {
-    transform: translate(9vmax, 6vmax) scale(1.12);
-  }
-  100% {
-    transform: translate(-5vmax, 11vmax) scale(0.94);
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.06);
   }
 }
 
-@keyframes drift-b {
-  0% {
-    transform: translate(0, 0) scale(1) rotate(0deg);
+@keyframes field-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.04) rotate(0deg);
   }
-  50% {
-    transform: translate(-8vmax, 8vmax) scale(1.08) rotate(12deg);
-  }
-  100% {
-    transform: translate(6vmax, -7vmax) scale(0.96) rotate(-8deg);
-  }
-}
-
-@keyframes drift-c {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(7vmax, -9vmax) scale(0.9);
-  }
-  100% {
-    transform: translate(-9vmax, 5vmax) scale(1.1);
+  to {
+    transform: translate3d(-4%, -3%, 0) scale(0.98) rotate(6deg);
   }
 }
 
@@ -123,8 +79,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bg__blob {
+  .bg__field {
     animation: none;
     translate: none;
+    will-change: auto;
   }
 }

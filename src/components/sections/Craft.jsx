@@ -1,55 +1,49 @@
-import { Tilt } from '../../motion/tilt'
 import { craft, process } from '../../data/content'
 
 export function Craft() {
   return (
     <section id="craft" className="section craft" data-section="craft">
-      <div className="section__inner">
-        <header className="craft__head" data-reveal>
-          <span className="chip">Craft</span>
-          <h2 className="h-display craft__title">
-            The stack I trust,{' '}
-            <span className="text-grad">the process I follow.</span>
+      <div className="section__inner section__inner--wide">
+        <header className="section__head craft__head">
+          <p className="section__eyebrow" data-reveal>
+            <span className="section__num">04</span> Craft
+          </p>
+          <h2 className="h-display craft__title" data-reveal style={{ '--reveal-delay': '0.1s' }}>
+            The stack I trust, <em className="text-alt">the process I follow.</em>
           </h2>
         </header>
 
-        <div className="craft__columns">
-          {craft.map((col, i) => (
-            <Tilt key={col.title} rotationFactor={3} className="craft__tilt">
-              <article
-                className="glass glass-sheen craft__col"
-                data-reveal
-                style={{ '--reveal-delay': `${i * 0.12}s` }}
-              >
-                <h3 className="craft__col-title">{col.title}</h3>
-                <ul className="craft__list">
-                  {col.items.map((item) => (
-                    <li key={item} className="craft__item">
-                      <span className="craft__dot" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            </Tilt>
+        {/* One pane, three columns, internal rules — rather than three
+            separate tilting cards of identical weight. */}
+        <div className="glass craft__panel" data-reveal>
+          {craft.map((col) => (
+            <section className="craft__col" key={col.title}>
+              <h3 className="craft__col-title">{col.title}</h3>
+              <ul className="craft__list">
+                {col.items.map((item) => (
+                  <li key={item} className="craft__item">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
 
+        {/* Process — a numbered rail sitting on hairlines, no badges. */}
         <ol className="craft__process" aria-label="How I work">
           {process.map((step, i) => (
             <li
               key={step.k}
               className="craft__step"
               data-reveal
-              style={{ '--reveal-delay': `${0.1 + i * 0.14}s` }}
+              style={{ '--reveal-delay': `${0.08 + i * 0.1}s` }}
             >
-              <span className="craft__badge" aria-hidden="true">
-                <span className="craft__badge-inner">{step.k}</span>
+              <span className="craft__step-num" aria-hidden="true">
+                {step.k}
               </span>
-              <div className="craft__step-body">
-                <h4 className="craft__step-title">{step.t}</h4>
-                <p className="craft__step-desc">{step.d}</p>
-              </div>
+              <h4 className="craft__step-title">{step.t}</h4>
+              <p className="craft__step-desc">{step.d}</p>
             </li>
           ))}
         </ol>

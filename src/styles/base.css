@@ -53,7 +53,7 @@ button {
   left: 0.75rem;
   z-index: 100;
   padding: 0.6rem 1rem;
-  background: var(--glass-bg-strong);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(var(--glass-blur));
   border-radius: var(--radius-sm);
   transform: translateY(-200%);
@@ -64,33 +64,79 @@ button {
   transform: none;
 }
 
-/* ── Glass primitive — every card/panel uses this ── */
+/* ── Glass primitive ──────────────────────────────────────────────────────
+   Four stacked layers, in paint order:
+     1. backdrop-filter        — what you see through the pane
+     2. background             — specular sweep + diagonal etch + thin fill
+     3. ::before               — posterised grain, the "harsh" surface texture
+     4. ::after                — masked directional rim (the pane's edge)
+   plus a box-shadow ramp for mass and an inset hairline for thickness.
+
+   The rim is a masked gradient rather than `border: 1px solid white` on
+   purpose: a uniform bright border on all four sides is the single clearest
+   tell of a fake glass panel, because real edges only catch light where they
+   face it.                                                                */
 .glass {
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--glass-shadow);
-}
-
-.glass--strong {
-  background: var(--glass-bg-strong);
-}
-
-/* Sheen: a soft top-light so panels feel like real glass */
-.glass-sheen {
   position: relative;
-  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-lg);
+  background:
+    var(--glass-specular),
+    var(--etch),
+    var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-inner), var(--glass-shadow);
 }
 
-.glass-sheen::before {
+.glass::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 55%;
-  background: linear-gradient(rgba(255, 255, 255, 0.35), transparent);
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-image: var(--grain);
+  background-size: 220px 220px;
+  opacity: var(--grain-strength, 0.17);
   pointer-events: none;
+}
+
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--glass-rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Denser pane — used where text sits directly on glass and needs contrast. */
+.glass--strong {
+  background:
+    var(--glass-specular),
+    var(--etch),
+    var(--glass-bg-strong);
+}
+
+/* Coarser grain for small surfaces, where fine noise disappears. */
+.glass--coarse {
+  --grain-strength: 0.26;
+}
+
+/* Clipping helper. (It no longer paints a sheen of its own — the specular
+   lives in .glass's background, and ::before/::after are both spoken for.) */
+.glass-sheen {
+  overflow: hidden;
 }
 
 /* ── Layout helpers ── */
@@ -104,7 +150,59 @@ button {
   margin-inline: auto;
 }
 
-/* Section label chip — used above every section heading */
+/* Wider track for sections that break the column, so not every band on the
+   page measures exactly the same width. */
+.section__inner--wide {
+  max-width: min(94rem, 100%);
+}
+
+/* Hairline rule — the structural motif that replaces "another glass box". */
+.rule {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(28, 26, 46, 0.16),
+    rgba(28, 26, 46, 0.06) 55%,
+    transparent
+  );
+}
+
+/* ── Section headers ──────────────────────────────────────────────────────
+   A numeral + label on a rule, instead of the same pill-chip above every
+   heading. The numeral gives each band an identity and stops the five
+   sections reading as five copies of one template.                        */
+.section__head {
+  display: grid;
+  gap: 1.15rem;
+  margin-bottom: clamp(2.5rem, 6vh, 4rem);
+}
+
+.section__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.section__eyebrow::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(28, 26, 46, 0.18), transparent);
+}
+
+.section__num {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--accent-a);
+}
+
+/* Section label chip — kept for the hero's location/status badge only. */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -115,7 +213,7 @@ button {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  background: var(--glass-bg-strong);
+  background: rgba(255, 255, 255, 0.34);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
@@ -134,8 +232,8 @@ button {
 .h-display {
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
@@ -147,6 +245,13 @@ button {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Italic display accent — an alternative emphasis to the gradient fill, so
+   the same "half the heading is a gradient" trick isn't used five times. */
+.text-alt {
+  font-style: italic;
+  color: var(--ink-soft);
 }
 
 /* Buttons */
@@ -169,17 +274,23 @@ button {
   color: #fff;
   background: var(--grad-accent);
   border: none;
-  box-shadow: 0 12px 30px -12px rgba(124, 92, 255, 0.38);
+  box-shadow:
+    var(--shadow-contact),
+    0 8px 18px -8px rgba(124, 92, 255, 0.5),
+    0 22px 40px -18px rgba(124, 92, 255, 0.42);
 }
 
 .btn--primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 36px -12px rgba(124, 92, 255, 0.5);
+  box-shadow:
+    var(--shadow-contact),
+    0 12px 24px -8px rgba(124, 92, 255, 0.55),
+    0 32px 56px -22px rgba(124, 92, 255, 0.5);
 }
 
 .btn--ghost {
   color: var(--ink);
-  background: var(--glass-bg-strong);
+  background: rgba(255, 255, 255, 0.24);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--glass-border);
@@ -187,7 +298,7 @@ button {
 
 .btn--ghost:hover {
   transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.46);
 }
 
 /* ── Reveal-on-scroll (driven by useReveal hook / [data-reveal]) ── */

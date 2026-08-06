@@ -5,86 +5,128 @@ import { Spotlight } from '../../motion/spotlight'
 // art.hueA / art.hueB are 0–1 → muted airy pastels for the artwork pane.
 const hsl = (hue, sat = 62, light = 75) => `hsl(${Math.round(hue * 360)}, ${sat}%, ${light}%)`
 
+const artVars = (p) => ({
+  '--art-a': hsl(p.art.hueA),
+  '--art-b': hsl(p.art.hueB),
+  '--art-drift': `${Math.round(16 / p.art.speed)}s`,
+})
+
+const Arrow = ({ size = 15 }) => (
+  <svg
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    aria-hidden="true"
+  >
+    <path d="M5 12h14m0 0-6-6m6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+// One project carries the section as a full-width feature; the rest become a
+// typographic index. Four equally-weighted cards in a row is what made this
+// read as a template — a portfolio should argue that one thing matters most.
 export function Work() {
+  const [featured, ...rest] = projects
+
   return (
     <section id="work" className="section work" data-section="work">
-      <div className="section__inner">
-        <header className="work__head">
-          <span className="chip" data-reveal>
-            Selected work
-          </span>
-          <h2 className="h-display work__heading" data-reveal style={{ '--reveal-delay': '0.12s' }}>
-            Built end to end, <span className="text-grad">proven in production</span>.
+      <div className="section__inner section__inner--wide">
+        <header className="section__head work__head">
+          <p className="section__eyebrow" data-reveal>
+            <span className="section__num">03</span> Selected work
+          </p>
+          <h2 className="h-display work__heading" data-reveal style={{ '--reveal-delay': '0.1s' }}>
+            Built end to end, <em className="text-alt">proven in production.</em>
           </h2>
         </header>
 
-        <ul className="work__list">
-          {projects.map((p, i) => (
+        {/* ── Feature ── */}
+        <div className="work__feature-wrap" data-reveal>
+          <Tilt rotationFactor={3} className="work__tilt">
+            <a
+              className="glass glass-sheen work__feature"
+              href={featured.href}
+              aria-label={`${featured.title} — ${featured.role}, ${featured.year}. View case study`}
+              style={artVars(featured)}
+            >
+              <Spotlight className="work__spotlight" size={340} />
+
+              <div className="work__art work__art--feature" aria-hidden="true">
+                <span className="work__art-index">{featured.index}</span>
+              </div>
+
+              <div className="work__content">
+                <p className="work__meta">
+                  <span className="work__meta-index">{featured.index}</span>
+                  <span className="work__meta-line" />
+                  <span className="work__meta-year">{featured.year}</span>
+                </p>
+
+                <h3 className="work__title">{featured.title}</h3>
+                <p className="work__role">{featured.role}</p>
+                <p className="work__blurb">{featured.blurb}</p>
+
+                <ul className="work__stack">
+                  {featured.stack.map((tech) => (
+                    <li className="work__tag" key={tech}>
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="work__foot">
+                  <span className="work__metric text-grad">{featured.metric}</span>
+                  <span className="work__cta">
+                    View case
+                    <Arrow />
+                  </span>
+                </div>
+              </div>
+            </a>
+          </Tilt>
+        </div>
+
+        {/* ── Index ── */}
+        <ol className="work__index" aria-label="More projects">
+          {rest.map((p, i) => (
             <li
               key={p.title}
-              className="work__item"
+              className="work__row-item"
               data-reveal
-              style={{ '--reveal-delay': `${Math.min(i * 0.08, 0.24)}s` }}
+              style={{ '--reveal-delay': `${i * 0.08}s` }}
             >
-              <Tilt rotationFactor={4} className="work__tilt">
-                <a
-                  className={`glass glass-sheen work__card${i % 2 === 1 ? ' work__card--flip' : ''}`}
-                  href={p.href}
-                  aria-label={`${p.title} — ${p.role}, ${p.year}. View case study`}
-                  style={{
-                    '--art-a': hsl(p.art.hueA),
-                    '--art-b': hsl(p.art.hueB),
-                    '--art-drift': `${Math.round(16 / p.art.speed)}s`,
-                  }}
-                >
-                  <Spotlight className="work__spotlight" size={300} />
+              <a
+                className="work__row"
+                href={p.href}
+                aria-label={`${p.title} — ${p.role}, ${p.year}. View case study`}
+                style={artVars(p)}
+              >
+                <span className="work__row-num">{p.index}</span>
 
-                  <div className="work__art" aria-hidden="true">
-                    <span className="work__art-index">{p.index}</span>
-                  </div>
+                <span className="work__row-swatch" aria-hidden="true" />
 
-                  <div className="work__content">
-                    <p className="work__meta">
-                      <span className="work__meta-index">{p.index}</span>
-                      <span className="work__meta-line" />
-                      <span className="work__meta-year">{p.year}</span>
-                    </p>
+                <span className="work__row-main">
+                  <span className="work__row-title">{p.title}</span>
+                  <span className="work__row-role">{p.role}</span>
+                </span>
 
-                    <h3 className="work__title">{p.title}</h3>
-                    <p className="work__role">{p.role}</p>
-                    <p className="work__blurb">{p.blurb}</p>
+                <span className="work__row-stack" aria-hidden="true">
+                  {p.stack.slice(0, 3).join(' · ')}
+                </span>
 
-                    <ul className="work__stack">
-                      {p.stack.map((tech) => (
-                        <li className="work__tag" key={tech}>
-                          {tech}
-                        </li>
-                      ))}
-                    </ul>
+                <span className="work__row-metric">{p.metric}</span>
+                <span className="work__row-year">{p.year}</span>
 
-                    <div className="work__foot">
-                      <span className="work__metric text-grad">{p.metric}</span>
-                      <span className="work__cta">
-                        View case
-                        <svg
-                          viewBox="0 0 24 24"
-                          width="15"
-                          height="15"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          aria-hidden="true"
-                        >
-                          <path d="M5 12h14m0 0-6-6m6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                    </div>
-                  </div>
-                </a>
-              </Tilt>
+                <span className="work__row-arrow" aria-hidden="true">
+                  <Arrow size={16} />
+                </span>
+              </a>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </section>
   )

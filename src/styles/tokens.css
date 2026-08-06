@@ -1,4 +1,4 @@
-/* ── Design tokens — fresh glassmorphism ─────────────────────────────── */
+/* ── Design tokens ───────────────────────────────────────────────────────── */
 
 :root {
   /* Canvas */
@@ -22,19 +22,84 @@
   --accent-a: #7c5cff;
   --accent-b: #2fb8ff;
   --accent-c: #35e0b8;
-  /* Violet → sky only: the mint stop read candy, not premium. --accent-c stays
-     for semantic "available" status dots. */
   --grad-accent: linear-gradient(120deg, var(--accent-a), var(--accent-b));
 
-  /* Glass */
-  --glass-bg: rgba(255, 255, 255, 0.42);
-  --glass-bg-strong: rgba(255, 255, 255, 0.62);
-  --glass-border: rgba(255, 255, 255, 0.65);
-  --glass-shadow: 0 20px 50px -20px rgba(76, 62, 148, 0.25);
-  --glass-blur: 24px;
+  /* ── Glass ──────────────────────────────────────────────────────────────
+     The fill is deliberately thin. A milky 42%-white wash is what makes
+     "glassmorphism" read as a flat sticker — the panel stops being glass and
+     becomes white plastic. At 13% the backdrop reads *through* the surface,
+     and the panel's presence is carried instead by three things layered on
+     top: a directional edge rim, a specular streak, and grain.            */
+  --glass-bg: rgba(255, 255, 255, 0.13);
+  --glass-bg-strong: rgba(255, 255, 255, 0.24);
+  --glass-blur: 16px;
+  --glass-saturate: 135%;
+
+  /* Border is a fallback for the masked rim in base.css, not the main event. */
+  --glass-border: rgba(255, 255, 255, 0.38);
+
+  /* Directional rim: bright where light lands (top-left), nearly gone across
+     the body, catching again on the far edge. A uniform 1px white border is
+     the giveaway of a fake glass panel — real edges vary by angle. */
+  --glass-rim: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.28) 22%,
+    rgba(255, 255, 255, 0.06) 46%,
+    rgba(255, 255, 255, 0.22) 74%,
+    rgba(255, 255, 255, 0.72) 100%
+  );
+
+  /* Specular sweep across the face — sharp at the top edge, gone by 55%. */
+  --glass-specular: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.11) 18%,
+    rgba(255, 255, 255, 0) 55%
+  );
+
+  /* ── Shadows ────────────────────────────────────────────────────────────
+     A ramp, not a single blur. One wide soft shadow reads as a sticker
+     floating above a page; a tight contact shadow + mid + wide ambient reads
+     as an object with mass and thickness. Cool-violet to match the canvas. */
+  --shadow-contact: 0 1px 2px rgba(24, 20, 52, 0.07);
+  --shadow-near: 0 3px 6px -2px rgba(46, 35, 100, 0.08);
+  --shadow-mid: 0 10px 20px -8px rgba(46, 35, 100, 0.14);
+  --shadow-ambient: 0 32px 64px -28px rgba(46, 35, 100, 0.28);
+
+  --glass-shadow:
+    var(--shadow-contact), var(--shadow-near), var(--shadow-mid),
+    var(--shadow-ambient);
+
+  /* Lifted state — the ambient spreads and deepens, contact stays tight so
+     the panel reads as rising rather than growing. */
+  --glass-shadow-lift:
+    var(--shadow-contact), 0 6px 12px -3px rgba(46, 35, 100, 0.1),
+    0 20px 36px -12px rgba(46, 35, 100, 0.18),
+    0 52px 90px -34px rgba(46, 35, 100, 0.34);
+
+  /* Inner light: a hairline of caught light along the top inside edge, and a
+     faint pooling at the bottom. Gives the pane apparent thickness. */
+  --glass-inner:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -14px 26px -18px rgba(46, 35, 100, 0.35);
+
+  /* ── Texture ────────────────────────────────────────────────────────────
+     Posterised fractal noise (feFuncA type="discrete" quantises the alpha into
+     4 hard steps) — reads as print grain / etched frost rather than the soft
+     TV-static of plain feTurbulence. This is the "harsher" surface. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0.28 0.6 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Fine diagonal etch, layered under the grain — structure the eye reads as
+     "brushed/frosted" before it consciously sees anything. */
+  --etch: repeating-linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.055) 0 1px,
+    transparent 1px 5px
+  );
 
   /* Type */
-  --font-display: 'Roboto', system-ui, -apple-system, sans-serif;
+  --font-display: 'Instrument Serif', 'Times New Roman', serif;
   --font-body: 'Roboto', system-ui, -apple-system, sans-serif;
   --font-mono: 'Roboto Mono', ui-monospace, monospace;
 
@@ -51,10 +116,11 @@
   --gutter: clamp(1.25rem, 4vw, 4rem);
   --content-max: 74rem;
 
-  /* Radius */
-  --radius-lg: 28px;
-  --radius-md: 18px;
-  --radius-sm: 12px;
+  /* Radius — tightened from 28/18/12. Very round corners on every surface is
+     part of the default-template look; these read more considered. */
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 9px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
