@@ -17,6 +17,21 @@
   display: block;
 }
 
+/* Both the feature card and the index rows below were anchors pointing at
+   '#'; they're now buttons that open the in-page showcase instead. `.glass`
+   already overrides the UA button background (any author rule beats the UA
+   stylesheet regardless of source order), but border/font/text-align aren't
+   touched anywhere else, so they're reset explicitly here. */
+.work__feature,
+.work__row {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
 .work__feature {
   position: relative;
   display: grid;

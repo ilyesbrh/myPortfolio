@@ -52,6 +52,8 @@ export const projects = [
     href: '#',
     // Procedural artwork parameters — drives the WebGL card shader.
     art: { hueA: 0.74, hueB: 0.55, warp: 1.25, speed: 0.35, grain: 0.5 },
+    // No real screenshots yet — the showcase renders these procedurally.
+    shots: [{ label: 'Dashboard' }, { label: 'Detail' }, { label: 'Mobile' }],
   },
   {
     index: '02',
@@ -64,6 +66,7 @@ export const projects = [
     metric: '+38% conversion',
     href: '#',
     art: { hueA: 0.52, hueB: 0.88, warp: 1.9, speed: 0.22, grain: 0.35 },
+    shots: [{ label: 'Dashboard' }, { label: 'Detail' }, { label: 'Mobile' }],
   },
   {
     index: '03',
@@ -76,6 +79,7 @@ export const projects = [
     metric: '400k events/s',
     href: '#',
     art: { hueA: 0.09, hueB: 0.62, warp: 0.85, speed: 0.5, grain: 0.6 },
+    shots: [{ label: 'Dashboard' }, { label: 'Detail' }, { label: 'Mobile' }],
   },
   {
     index: '04',
@@ -88,6 +92,7 @@ export const projects = [
     metric: '<5ms jitter',
     href: '#',
     art: { hueA: 0.93, hueB: 0.68, warp: 2.4, speed: 0.6, grain: 0.28 },
+    shots: [{ label: 'Dashboard' }, { label: 'Detail' }, { label: 'Mobile' }],
   },
 ]
 

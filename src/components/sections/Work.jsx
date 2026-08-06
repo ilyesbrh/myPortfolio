@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react'
 import { projects } from '../../data/content'
 import { Tilt } from '../../motion/tilt'
 import { Spotlight } from '../../motion/spotlight'
@@ -28,8 +29,9 @@ const Arrow = ({ size = 15 }) => (
 // One project carries the section as a full-width feature; the rest become a
 // typographic index. Four equally-weighted cards in a row is what made this
 // read as a template — a portfolio should argue that one thing matters most.
-export function Work() {
+export function Work({ onOpenProject }) {
   const [featured, ...rest] = projects
+  const reduced = useReducedMotion()
 
   return (
     <section id="work" className="section work" data-section="work">
@@ -46,17 +48,26 @@ export function Work() {
         {/* ── Feature ── */}
         <div className="work__feature-wrap" data-reveal>
           <Tilt rotationFactor={3} className="work__tilt">
-            <a
+            {/* Was an anchor to '#' — now opens the in-page "glass OS window"
+                showcase instead of navigating. The art pane below shares a
+                layoutId with the showcase's header art strip, so Motion
+                morphs one into the other (FLIP) instead of a hard cut. */}
+            <button
+              type="button"
               className="glass glass-sheen work__feature"
-              href={featured.href}
               aria-label={`${featured.title} — ${featured.role}, ${featured.year}. View case study`}
               style={artVars(featured)}
+              onClick={(e) => onOpenProject?.(featured, e.currentTarget)}
             >
               <Spotlight className="work__spotlight" size={340} />
 
-              <div className="work__art work__art--feature" aria-hidden="true">
+              <motion.div
+                className="work__art work__art--feature"
+                layoutId={reduced ? undefined : `art-${featured.index}`}
+                aria-hidden="true"
+              >
                 <span className="work__art-index">{featured.index}</span>
-              </div>
+              </motion.div>
 
               <div className="work__content">
                 <p className="work__meta">
@@ -85,7 +96,7 @@ export function Work() {
                   </span>
                 </div>
               </div>
-            </a>
+            </button>
           </Tilt>
         </div>
 
@@ -98,15 +109,23 @@ export function Work() {
               data-reveal
               style={{ '--reveal-delay': `${i * 0.08}s` }}
             >
-              <a
+              <button
+                type="button"
                 className="work__row"
-                href={p.href}
                 aria-label={`${p.title} — ${p.role}, ${p.year}. View case study`}
                 style={artVars(p)}
+                onClick={(e) => onOpenProject?.(p, e.currentTarget)}
               >
                 <span className="work__row-num">{p.index}</span>
 
-                <span className="work__row-swatch" aria-hidden="true" />
+                {/* Carries the shared layoutId when no art pane exists — the
+                    swatch itself is what morphs into the showcase's header
+                    art strip for index rows. */}
+                <motion.span
+                  className="work__row-swatch"
+                  layoutId={reduced ? undefined : `art-${p.index}`}
+                  aria-hidden="true"
+                />
 
                 <span className="work__row-main">
                   <span className="work__row-title">{p.title}</span>
@@ -123,7 +142,7 @@ export function Work() {
                 <span className="work__row-arrow" aria-hidden="true">
                   <Arrow size={16} />
                 </span>
-              </a>
+              </button>
             </li>
           ))}
         </ol>
