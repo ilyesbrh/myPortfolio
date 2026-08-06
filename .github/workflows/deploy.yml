@@ -1,9 +1,8 @@
 name: Deploy to GitHub Pages
 
-# Builds with Vite and publishes dist/ to the gh-pages branch.
-# Pages is configured to serve from that branch ("deploy from branch") —
-# this avoids the flaky actions/deploy-pages status-tracking path
-# (github.com/orgs/community/discussions/49948).
+# Builds with Vite and deploys dist/ via the GitHub Actions Pages flow.
+# Pages source is set to "GitHub Actions" in repo settings — this workflow
+# must match it (a gh-pages branch publish is ignored under that source).
 
 on:
   push:
@@ -11,14 +10,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
+# One deployment at a time, never cancelled mid-flight: killing a running
+# Pages deployment is what left the site stuck in an "errored" state before.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build-deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +35,16 @@ jobs:
 
       - run: npm run build
 
-      - uses: peaceiris/actions-gh-pages@v4
+      - uses: actions/upload-pages-artifact@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
