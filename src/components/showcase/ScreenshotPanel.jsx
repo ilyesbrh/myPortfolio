@@ -52,7 +52,7 @@ export function ScreenshotPanel({ project, shotIndex, onShotChange }) {
   const shots = project.shots ?? []
   const active = shots[shotIndex] ?? shots[0]
   const slug = slugify(project.title)
-  const isMobile = active?.label === 'Mobile'
+  const isMobile = active?.label === 'Mobile' || active?.portrait
 
   return (
     <div className="showcase__shots" style={artVars(project, MUTED_ART)}>
@@ -76,7 +76,17 @@ export function ScreenshotPanel({ project, shotIndex, onShotChange }) {
               exit={reduced ? { opacity: 0 } : { opacity: 0, x: -16 }}
               transition={{ duration: 0.32, ease: EASE }}
             >
-              <SkeletonUI label={active?.label} />
+              {active?.src ? (
+                <img
+                  className="showcase__shot-img"
+                  src={active.src}
+                  alt={`${project.title} — ${active.label}`}
+                  loading="lazy"
+                  style={active.pos ? { objectPosition: active.pos } : undefined}
+                />
+              ) : (
+                <SkeletonUI label={active?.label} />
+              )}
             </motion.div>
           </AnimatePresence>
         </div>

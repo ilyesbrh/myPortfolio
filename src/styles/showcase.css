@@ -643,3 +643,13 @@ html.is-showcase-open .contact__status-dot::after {
     animation: none;
   }
 }
+
+/* Real screenshots — fill the fake-browser frame, crop from the top like a
+   scrolled-to-top page. Falls back to the procedural skeleton when absent. */
+.showcase__shot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
