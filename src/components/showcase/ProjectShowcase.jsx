@@ -239,7 +239,9 @@ export function ProjectShowcase({ project, morphIndex, onClose, onSwitch, restor
           </motion.div>
 
           {/* ── Body ── */}
-          <div className="showcase__body">
+          {/* data-lenis-prevent: a stopped Lenis still preventDefaults wheel
+              events page-wide; this exempts the popup's own scroll areas */}
+          <div className="showcase__body" data-lenis-prevent>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={project.index}
@@ -321,7 +323,7 @@ export function ProjectShowcase({ project, morphIndex, onClose, onSwitch, restor
           </svg>
 
           {/* ── Bottom rail — project switcher ── */}
-          <nav className="showcase__rail" aria-label="Switch project">
+          <nav className="showcase__rail" aria-label="Switch project" data-lenis-prevent>
             {projects.map((p) => {
               const isActive = p.index === project.index
               return (

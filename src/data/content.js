@@ -56,12 +56,17 @@ export const projects = [
     year: '2026',
     role: 'Fullstack Developer',
     blurb:
-      'An applicant-tracking platform that parses CVs into structured candidate data and renders client-branded documents. A modular DDD monolith — async job queues, Keycloak auth, contract-first APIs.',
+      'An applicant-tracking platform — live as Kafaa — that parses CVs into structured candidate data and renders client-branded documents. A modular DDD monolith — async job queues, Keycloak auth, contract-first APIs.',
     stack: ['React', 'FastAPI', 'PostgreSQL'],
     metric: 'Recruitment SaaS',
-    href: '#',
+    href: 'https://kafaa.fr',
     art: { hueA: 0.74, hueB: 0.55, speed: 0.35 },
-    shots: [{ label: 'Dashboard' }, { label: 'Detail' }, { label: 'Mobile' }],
+    shots: [
+      { label: 'Candidates', src: './shots/ryze/candidates.webp' },
+      { label: 'Extraction', src: './shots/ryze/detail.webp' },
+      { label: 'Bulk parse', src: './shots/ryze/bulk-parse.webp' },
+      { label: 'Templates', src: './shots/ryze/templates.webp' },
+    ],
   },
   {
     index: '02',
