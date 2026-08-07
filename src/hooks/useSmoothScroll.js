@@ -10,27 +10,15 @@ export const scrollTo = (target, opts) => {
   else target.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
 }
 
-/* ── Scroll lock (used by ProjectShowcase's "glass OS window") ──────────────
-   Depth-counted so two independent lockers (e.g. the nav sheet and the
-   showcase both mounting) can't clobber each other's restored `overflow`
-   value on the way out. */
-let lockDepth = 0
-let overflowBeforeLock = ''
-
-/** Pauses Lenis and hard-locks page scroll. Guards for null — Lenis never
- *  mounts under prefers-reduced-motion, so lenisInstance can be null here. */
-export const stopScroll = () => {
-  lenisInstance?.stop()
-  if (lockDepth === 0) overflowBeforeLock = document.documentElement.style.overflow
-  lockDepth += 1
-  document.documentElement.style.overflow = 'hidden'
-}
-
-/** Reverses stopScroll(). */
-export const startScroll = () => {
-  lenisInstance?.start()
-  lockDepth = Math.max(0, lockDepth - 1)
-  if (lockDepth === 0) document.documentElement.style.overflow = overflowBeforeLock
+/** Jumps to a target with no animation — route changes, scroll restore.
+ *  Accepts a pixel offset or an element. Resizes Lenis first: right after a
+ *  route swap its cached page height is the OLD page's, and scrollTo clamps
+ *  to that stale limit. */
+export const scrollToImmediate = (target) => {
+  lenisInstance?.resize()
+  if (lenisInstance) lenisInstance.scrollTo(target, { immediate: true })
+  else if (typeof target === 'number') window.scrollTo(0, target)
+  else target?.scrollIntoView?.({ block: 'start' })
 }
 
 export function useSmoothScroll() {

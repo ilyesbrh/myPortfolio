@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react'
-import { AnimatePresence } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Background } from './components/Background'
 import { Nav } from './components/Nav'
 import { Hero } from './components/sections/Hero'
@@ -8,64 +7,156 @@ import { Work } from './components/sections/Work'
 import { Experience } from './components/sections/Experience'
 import { Craft } from './components/sections/Craft'
 import { Contact } from './components/sections/Contact'
-import { ProjectShowcase } from './components/showcase/ProjectShowcase'
+import { ProjectPage } from './components/project/ProjectPage'
+import { projects } from './data/content'
 
-import { useSmoothScroll } from './hooks/useSmoothScroll'
+import { useSmoothScroll, scrollToImmediate } from './hooks/useSmoothScroll'
 import { useReveal } from './hooks/useReveal'
+
+// ── Hash routing ────────────────────────────────────────────────────────────
+// Only '#/'-prefixed hashes are routes; section anchors (#hero, #work) fall
+// through to the home page untouched. (The skip link is handled in-place with
+// preventDefault so it can never reach the router.)
+const routeFromHash = () => {
+  const m = window.location.hash.match(/^#\/project\/([a-z0-9-]+)$/)
+  if (!m) return null
+  return projects.find((p) => p.slug === m[1]) ?? undefined // undefined ⇒ unknown slug
+}
+
+// sessionStorage throws in some privacy modes — navigation must survive that.
+const stash = {
+  get: (k) => {
+    try {
+      return sessionStorage.getItem(k)
+    } catch {
+      return null
+    }
+  },
+  set: (k, v) => {
+    try {
+      sessionStorage.setItem(k, v)
+    } catch {}
+  },
+  remove: (k) => {
+    try {
+      sessionStorage.removeItem(k)
+    } catch {}
+  },
+}
 
 export default function App() {
   useSmoothScroll()
-  useReveal()
 
-  // The showcase ("glass OS window") lives here, not inside Work, so it can
-  // float above every section and outlive the card that opened it. A single
-  // `openProject` holds which project (if any) is open; switching projects
-  // inside the window just reassigns this — the dialog itself never remounts.
-  const [openProject, setOpenProject] = useState(null)
-  const triggerRef = useRef(null)
-  // The project whose card/row OPENED the window. The morph layoutId stays
-  // pinned to this for the window's whole lifetime — switching projects
-  // inside must never re-target the shared layoutId, or Motion releases the
-  // previous source element without restoring it and cards/rows are left
-  // stuck invisible (the "only one project displays" bug).
-  const morphRef = useRef(null)
+  const [route, setRoute] = useState(() => routeFromHash() ?? null)
+  // Where the visitor was on the home page before entering a project, and the
+  // slug of the project whose card opened it — both restored on the way back.
+  // (A slug, not a node: home fully remounts, so any saved element is dead.)
+  const savedScrollRef = useRef(0)
+  const openerSlugRef = useRef(null)
+  const firstRunRef = useRef(true)
 
-  const openShowcase = (project, triggerEl) => {
-    triggerRef.current = triggerEl ?? null
-    morphRef.current = project.index
-    setOpenProject(project)
+  useEffect(() => {
+    // A dead link on cold load renders home but leaves the bogus hash in the
+    // URL; the hashchange listener never fires on mount, so normalize here.
+    if (routeFromHash() === undefined) window.location.replace('#')
+
+    const onHash = () => {
+      const next = routeFromHash()
+      if (next === undefined) {
+        window.location.replace('#') // unknown slug → home
+        return
+      }
+      setRoute(next)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  // Scroll placement per route: top of a project page; restored position (or
+  // pending nav section) on return home. Skipped on first mount so browser
+  // scroll restoration and /#section anchor loads keep working. Layout effect:
+  // it must run before paint, or the first frame shows the wrong position.
+  useLayoutEffect(() => {
+    if (firstRunRef.current) {
+      firstRunRef.current = false
+      return
+    }
+    if (route) {
+      stash.remove('pending-section') // an aborted nav must not hijack the next return
+      scrollToImmediate(0)
+      return
+    }
+
+    // Returning home: the whole page remounts with every [data-reveal] hidden
+    // again. Replaying 0.9s reveals over a restored mid-page position reads as
+    // a glitch, not a homecoming — show everything instantly, with transitions
+    // suppressed for one frame so the class flip itself doesn't animate.
+    const root = document.documentElement
+    root.classList.add('no-transitions')
+    document
+      .querySelectorAll('[data-reveal]')
+      .forEach((n) => n.classList.add('is-visible'))
+
+    const pending = stash.get('pending-section')
+    if (pending) {
+      stash.remove('pending-section')
+      scrollToImmediate(document.getElementById(pending))
+    } else {
+      scrollToImmediate(savedScrollRef.current)
+      if (openerSlugRef.current) {
+        document
+          .querySelector(`[data-project-trigger="${openerSlugRef.current}"]`)
+          ?.focus({ preventScroll: true })
+        openerSlugRef.current = null
+      }
+    }
+
+    void root.offsetHeight // commit the transition-less state before re-enabling
+    requestAnimationFrame(() => root.classList.remove('no-transitions'))
+  }, [route])
+
+  // New [data-reveal] nodes mount on every route change — re-observe them.
+  useReveal(route ? route.slug : 'home')
+
+  const openProject = (project) => {
+    savedScrollRef.current = window.scrollY
+    openerSlugRef.current = project.slug
+    window.location.hash = `#/project/${project.slug}`
+  }
+
+  const skipToMain = (event) => {
+    event.preventDefault()
+    document.getElementById('main')?.focus()
   }
 
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a className="skip-link" href="#main" onClick={skipToMain}>
         Skip to content
       </a>
 
       <Background />
-      <Nav />
+      <Nav onHome={!route} />
 
-      <main id="main">
-        <Hero />
-        <About />
-        <Work onOpenProject={openShowcase} />
-        <Experience />
-        <Craft />
-        <Contact />
-      </main>
-
-      <AnimatePresence>
-        {openProject && (
-          <ProjectShowcase
-            key="project-showcase"
-            project={openProject}
-            morphIndex={morphRef.current}
-            onClose={() => setOpenProject(null)}
-            onSwitch={setOpenProject}
-            restoreFocusTo={triggerRef.current}
+      {route ? (
+        <main id="main" tabIndex={-1}>
+          <ProjectPage
+            project={route}
+            onBack={() => {
+              window.location.hash = ''
+            }}
           />
-        )}
-      </AnimatePresence>
+        </main>
+      ) : (
+        <main id="main" tabIndex={-1}>
+          <Hero />
+          <About />
+          <Work onOpenProject={openProject} />
+          <Experience />
+          <Craft />
+          <Contact />
+        </main>
+      )}
     </>
   )
 }

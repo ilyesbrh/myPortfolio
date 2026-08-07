@@ -12,6 +12,13 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* While Lenis drives scrolling, CSS smooth-scroll must stand down — both
+   animating the same scroll position doubles per-frame work and drops
+   frames (measured: worst frame 85ms → 35ms with this rule). */
+html.lenis {
+  scroll-behavior: auto;
+}
+
 body {
   font-family: var(--font-body);
   font-size: var(--step-0);
@@ -62,6 +69,11 @@ button {
 
 .skip-link:focus-visible {
   transform: none;
+}
+
+/* Focused programmatically by the skip link — no ring around the whole page. */
+main:focus {
+  outline: none;
 }
 
 /* ── Glass primitive ──────────────────────────────────────────────────────
@@ -317,6 +329,12 @@ button {
 [data-reveal].is-visible {
   opacity: 1;
   transform: none;
+}
+
+/* Stamped on <html> for one frame while a route change bulk-reveals the
+   remounted page — restored content must paint in place, not fade in. */
+.no-transitions [data-reveal] {
+  transition: none !important;
 }
 
 .sr-only {

@@ -5,7 +5,7 @@ import { scrollTo } from '../hooks/useSmoothScroll'
 import { Magnetic } from '../motion/magnetic'
 import '../styles/nav.css'
 
-export function Nav() {
+export function Nav({ onHome = true }) {
   const [active, setActive] = useState(nav[0]?.id ?? 'hero')
   const [open, setOpen] = useState(false)
   const toggleRef = useRef(null)
@@ -13,6 +13,7 @@ export function Nav() {
 
   /* Track which [data-section] is crossing the middle of the viewport. */
   useEffect(() => {
+    if (!onHome) return
     const sections = Array.from(document.querySelectorAll('[data-section]'))
     if (!sections.length) return
 
@@ -26,7 +27,7 @@ export function Nav() {
     )
     sections.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [])
+  }, [onHome])
 
   /* While the mobile sheet is open: close on Escape, lock page scroll. */
   useEffect(() => {
@@ -59,7 +60,14 @@ export function Nav() {
   const goTo = (id) => (event) => {
     event.preventDefault()
     setOpen(false)
-    scrollTo(document.getElementById(id))
+    if (onHome) {
+      scrollTo(document.getElementById(id))
+    } else {
+      // On a project page the section doesn't exist yet: stash the target and
+      // route home — App scrolls to it once the home DOM mounts.
+      sessionStorage.setItem('pending-section', id)
+      window.location.hash = ''
+    }
   }
 
   const mailto = `mailto:${identity.email}`

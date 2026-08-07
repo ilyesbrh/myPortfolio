@@ -31,10 +31,10 @@ export const nav = [
 ]
 
 export const about = {
-  lead: 'I design and engineer the whole thing — the database, the API, the interface, and the split-second of motion that makes it feel alive.',
+  lead: "I'm Ilies. I build web apps end to end — the backend, the frontend, and everything in between.",
   body: [
-    'Seven-plus years shipping production software across omnichannel retail, logistics, pharma and agri-tech. I care about the unglamorous parts — schema design, cache invalidation, error budgets — because they are what let the beautiful parts stay beautiful under load.',
-    'Lately I have been obsessed with the browser as a rendering target: WebGL, GPGPU particle systems, and shader-driven interfaces that run at 60fps on a mid-range phone.',
+    "I've been doing this for over seven years, first in Algeria and now in France. Along the way I co-founded an agri-tech startup, built ordering tools for a pharmaceutical group, worked on a transport marketplace, and today I build the APIs behind Sephora's e-commerce apps in Paris.",
+    "What I enjoy most is making things people actually use. I like keeping code simple, shipping often, and taking care of the small details that make an app feel right.",
   ],
   stats: [
     { value: 7, suffix: '+', label: 'Years shipping' },
@@ -52,6 +52,7 @@ export const about = {
 export const projects = [
   {
     index: '01',
+    slug: 'ryze',
     title: 'Ryze ATS',
     year: '2026',
     role: 'Fullstack Developer',
@@ -63,13 +64,33 @@ export const projects = [
     art: { hueA: 0.74, hueB: 0.55, speed: 0.35 },
     shots: [
       { label: 'Candidates', src: './shots/ryze/candidates.webp' },
+      { label: 'CV Generator', src: './shots/ryze/generator.webp' },
       { label: 'Extraction', src: './shots/ryze/detail.webp' },
       { label: 'Bulk parse', src: './shots/ryze/bulk-parse.webp' },
       { label: 'Templates', src: './shots/ryze/templates.webp' },
     ],
+    details: {
+      overview: [
+        'Recruiters lose hours re-keying CVs into client-branded documents. Ryze — live as Kafaa — turns that into a pipeline: upload a CV, run a schema-driven extraction, review the structured profile, and generate a polished branded document.',
+        'The backend is a modular monolith in FastAPI with eight bounded contexts (candidates, documents, jobs, identity, storage, parsing, templates, generation), enforced by import-linter so modules cannot reach across boundaries.',
+      ],
+      highlights: [
+        'LLM-assisted CV parsing into versioned, schema-validated extractions — every run is kept',
+        'Typst-based PDF generation with per-client branding templates',
+        'Keycloak OIDC auth behind a backend-proxy pattern; three roles',
+        'ARQ + Redis background jobs; contract-first APIs with generated DTOs',
+      ],
+      facts: [
+        { k: 'Status', v: 'Live at kafaa.fr' },
+        { k: 'Frontend', v: 'React 19 · Vite · TanStack Query · Tailwind 4' },
+        { k: 'Backend', v: 'FastAPI · SQLAlchemy · PostgreSQL · Redis' },
+        { k: 'Testing', v: 'Playwright E2E · isolated test DB' },
+      ],
+    },
   },
   {
     index: '02',
+    slug: 'b2b',
     title: 'B2B Distribution',
     year: '2026',
     role: 'Fullstack Developer',
@@ -85,9 +106,28 @@ export const projects = [
       { label: 'Planning', src: './shots/b2b/planning.webp' },
       { label: 'Mobile', src: './shots/b2b/mobile.webp' },
     ],
+    details: {
+      overview: [
+        'Cache-Vanne orchestrates the daily reality of B2B distribution in North Africa: pre-sale reps planning client visits, drivers running delivery routes, warehouses loading vehicles, and managers watching it all move on a live map.',
+        'The platform is bilingual French/Arabic end to end, role-based, and built for field conditions — offline-tolerant mobile flows, GPS status per agent, and delivery receipts generated on the spot.',
+      ],
+      highlights: [
+        'Weekly pre-sale planning grid with auto-generated daily routes',
+        'Live delivery dashboard — per-driver progress, incomplete-delivery alerts, day totals in DZD',
+        'Real-time GPS tracking of field agents on a Leaflet map via SignalR',
+        'Vehicle loading (cache-vanne) planning with shipment queues and returns',
+      ],
+      facts: [
+        { k: 'Frontend', v: 'React 19 · TailwindCSS 4 · React Query · Zustand' },
+        { k: 'Backend', v: '.NET 10 · EF Core · PostgreSQL · Redis · Hangfire' },
+        { k: 'Realtime', v: 'SignalR · Leaflet maps' },
+        { k: 'Languages', v: 'French · Arabic (i18next)' },
+      ],
+    },
   },
   {
     index: '03',
+    slug: 'camio',
     title: 'Camio',
     year: '2023–24',
     role: 'Fullstack Developer',
@@ -101,15 +141,34 @@ export const projects = [
       { label: 'Website', src: './shots/camio/home.webp' },
       { label: 'Mobile', src: './shots/camio/mobile.webp' },
     ],
+    details: {
+      overview: [
+        'Camio is a goods-transport marketplace for Algeria: shippers post a load, name their price, and carriers with the right truck take the job — from a city van to a semi-trailer.',
+        'I worked across the product as a fullstack developer: Angular features on the web app, NestJS services behind a GraphQL API, and the realtime flows (offers, matching, status updates) that make a two-sided marketplace feel alive.',
+      ],
+      highlights: [
+        'Two-sided marketplace — shipper and carrier apps on one platform',
+        'GraphQL API with RxJS-driven realtime updates',
+        'Shipped to web, iOS and Android',
+        'Truck-type catalogue matching loads to vehicle capacity',
+      ],
+      facts: [
+        { k: 'Period', v: 'Apr 2023 — Jul 2024' },
+        { k: 'Stack', v: 'Angular · RxJS · GraphQL · NestJS · Docker' },
+        { k: 'Platforms', v: 'Web · iOS · Android' },
+        { k: 'Live', v: 'camio.app' },
+      ],
+    },
   },
   {
     index: '04',
+    slug: 'atome',
     title: 'Atome Core',
     year: '2022',
     role: 'Fullstack Developer',
     blurb:
-      "Groupe Hydrapharm's B2B app for pharmacists — track revenue and balance, browse the medicine catalogue, order online and follow orders in real time. Flutter on a C++ core.",
-    stack: ['Flutter', 'Dart', 'C++'],
+      "Groupe Hydrapharm's B2B app for pharmacists — track revenue and balance, browse the medicine catalogue, order online and follow orders in real time. A Flutter mobile app backed by Angular admin tooling and .NET services.",
+    stack: ['Flutter', 'Angular', '.NET'],
     metric: 'Pharma ordering app',
     href: 'https://play.google.com/store/apps/details?id=com.groupehydrapharm.atome_core',
     art: { hueA: 0.93, hueB: 0.68, speed: 0.6 },
@@ -118,9 +177,28 @@ export const projects = [
       { label: 'Account', src: './shots/atome/account.webp', portrait: true },
       { label: 'Orders', src: './shots/atome/orders.webp', portrait: true },
     ],
+    details: {
+      overview: [
+        'Atome Core is Groupe Hydrapharm’s ordering app for pharmacists: browse the medicine catalogue across subsidiaries, order online instead of waiting on hold, and track revenue, balance and order status in one place.',
+        'Built with Flutter for iOS and Android on a shared core, during my time building pharmaceutical distribution tooling at Hydrapharm.',
+      ],
+      highlights: [
+        'Full medicine catalogue with availability, pricing and expiry dates',
+        'Account dashboard — revenue, balance, orders in progress',
+        'Real-time notifications and a claims (réclamation) flow',
+        'One-tap contact with the assigned sales rep',
+      ],
+      facts: [
+        { k: 'Client', v: 'Groupe Hydrapharm' },
+        { k: 'Stack', v: 'Flutter · Angular · .NET' },
+        { k: 'Platforms', v: 'Android · iOS' },
+        { k: 'Store', v: 'Google Play' },
+      ],
+    },
   },
   {
     index: '05',
+    slug: 'belote',
     title: 'Belote',
     year: '2026',
     role: 'Creator',
@@ -134,9 +212,28 @@ export const projects = [
       { label: 'Table', src: './shots/belote/table.webp', pos: 'center 65%' },
       { label: 'Lobby', src: './shots/belote/home.webp' },
     ],
+    details: {
+      overview: [
+        'A Belote & Coinche card game built mobile-first: play solo against three AI bots, open a private room with a four-letter code, or let matchmaking seat you with strangers.',
+        'The server owns the rules — clients can never play an illegal card — and a player token preserves your seat through refreshes and dropped connections. The codebase is a layered monorepo: a pure rules engine, session orchestration, protocol validators, a WebSocket server, and a React PWA on top.',
+      ],
+      highlights: [
+        'Server-authoritative gameplay over WebSockets',
+        'Three AI bots with genuine bidding and play strategy',
+        'Reconnection that restores your exact seat and hand',
+        'Tunisian Belote and Coinché rule sets',
+      ],
+      facts: [
+        { k: 'Status', v: 'Live at belote.3btechsolutions.com' },
+        { k: 'Client', v: 'React 19 · Vite · Radix UI · PWA' },
+        { k: 'Server', v: 'Node · Fastify · ws' },
+        { k: 'Testing', v: 'Vitest · Testing Library' },
+      ],
+    },
   },
   {
     index: '06',
+    slug: 'skikda',
     title: 'Skikda Laboratory',
     year: '2021',
     role: 'Fullstack Developer',
@@ -147,9 +244,27 @@ export const projects = [
     href: '#',
     art: { hueA: 0.13, hueB: 0.55, speed: 0.28 },
     shots: [{ label: 'Landing', src: './shots/skikda/home.webp' }],
+    details: {
+      overview: [
+        'A showcase and management platform for a research laboratory in Skikda: research teams, publications and members presented publicly, managed from an admin dashboard.',
+        'The whole site speaks three languages — French, Arabic and English — via translation-aware schemas, with media hosted on S3 and JWT-secured admin access.',
+      ],
+      highlights: [
+        'Trilingual content model (mongoose-intl) — FR · AR · EN',
+        'Teams, publications and researcher profiles with citation metrics',
+        'Admin dashboard with JWT auth and role separation',
+        'S3-backed image hosting and contact/newsletter flows',
+      ],
+      facts: [
+        { k: 'Stack', v: 'Node.js · Express · EJS · MongoDB' },
+        { k: 'Auth', v: 'Passport · JWT · bcrypt' },
+        { k: 'Media', v: 'AWS S3' },
+      ],
+    },
   },
   {
     index: '07',
+    slug: 'protoro',
     title: 'Protoro Studio',
     year: '2022',
     role: 'Design & Code',
@@ -160,9 +275,24 @@ export const projects = [
     href: 'https://ilyesbrh.github.io/protoro/',
     art: { hueA: 0.03, hueB: 0.85, speed: 0.45 },
     shots: [{ label: 'Landing', src: './shots/protoro/home.webp' }],
+    details: {
+      overview: [
+        'A cinematic one-page site for Protoro, an Algerian VFX and animation studio — dark, showreel-led, with the studio’s disciplines (VFX, 3D modelling, CGI, virtual reality) as the navigation itself.',
+      ],
+      highlights: [
+        'Showreel-first hero with discipline-based navigation',
+        'Hand-written HTML/CSS/JS — no framework',
+        'Scroll-driven reveals tuned to the studio’s footage',
+      ],
+      facts: [
+        { k: 'Stack', v: 'HTML · CSS · JavaScript' },
+        { k: 'Live', v: 'ilyesbrh.github.io/protoro' },
+      ],
+    },
   },
   {
     index: '08',
+    slug: 'portfolio',
     title: 'This Portfolio',
     year: '2026',
     role: 'Design & Code',
@@ -173,6 +303,23 @@ export const projects = [
     href: 'https://github.com/ilyesbrh/myPortfolio',
     art: { hueA: 0.62, hueB: 0.74, speed: 0.3 },
     shots: [{ label: 'Dashboard' }, { label: 'Detail' }, { label: 'Mobile' }],
+    details: {
+      overview: [
+        'This site is its own case study: a hand-built glass design system over a drifting gradient field, shared-layout morphs between views, and a canvas shimmer — all tuned to stay off the main thread.',
+        'No UI framework, no CSS library: React, Motion for choreography, Lenis for scroll, and hand-written CSS with a token system.',
+      ],
+      highlights: [
+        'Hand-rolled glass design system with a strict backdrop-filter budget',
+        'Shared-layout FLIP morphs between index and detail views',
+        'GPU-only ambient animation — transform and opacity, nothing else',
+        'Reduced-motion, keyboard and focus support throughout',
+      ],
+      facts: [
+        { k: 'Stack', v: 'React 19 · Vite · Motion · Lenis' },
+        { k: 'CSS', v: 'Hand-written, token-driven' },
+        { k: 'Source', v: 'github.com/ilyesbrh/myPortfolio' },
+      ],
+    },
   },
 ]
 

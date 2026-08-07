@@ -3,7 +3,8 @@ import { useEffect } from 'react'
 // One shared IntersectionObserver that flips `.is-visible` on every
 // [data-reveal] element as it enters the viewport. Stagger children by
 // setting style={{ '--reveal-delay': '0.1s' }} on the element.
-export function useReveal() {
+// `key` re-runs the scan when a route swap mounts a fresh set of nodes.
+export function useReveal(key) {
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll('[data-reveal]'))
     if (!nodes.length) return
@@ -22,5 +23,5 @@ export function useReveal() {
 
     nodes.forEach((n) => io.observe(n))
     return () => io.disconnect()
-  }, [])
+  }, [key])
 }

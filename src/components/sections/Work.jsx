@@ -1,16 +1,7 @@
-import { motion, useReducedMotion } from 'motion/react'
 import { projects } from '../../data/content'
 import { Tilt } from '../../motion/tilt'
 import { Spotlight } from '../../motion/spotlight'
-
-// art.hueA / art.hueB are 0–1 → muted airy pastels for the artwork pane.
-const hsl = (hue, sat = 62, light = 75) => `hsl(${Math.round(hue * 360)}, ${sat}%, ${light}%)`
-
-const artVars = (p) => ({
-  '--art-a': hsl(p.art.hueA),
-  '--art-b': hsl(p.art.hueB),
-  '--art-drift': `${Math.round(16 / p.art.speed)}s`,
-})
+import { artVars } from '../../utils/art'
 
 const Arrow = ({ size = 15 }) => (
   <svg
@@ -31,7 +22,6 @@ const Arrow = ({ size = 15 }) => (
 // read as a template — a portfolio should argue that one thing matters most.
 export function Work({ onOpenProject }) {
   const [featured, ...rest] = projects
-  const reduced = useReducedMotion()
 
   return (
     <section id="work" className="section work" data-section="work">
@@ -48,26 +38,21 @@ export function Work({ onOpenProject }) {
         {/* ── Feature ── */}
         <div className="work__feature-wrap" data-reveal>
           <Tilt rotationFactor={3} className="work__tilt">
-            {/* Was an anchor to '#' — now opens the in-page "glass OS window"
-                showcase instead of navigating. The art pane below shares a
-                layoutId with the showcase's header art strip, so Motion
-                morphs one into the other (FLIP) instead of a hard cut. */}
+            {/* Navigates to the project's dedicated page (#/project/slug);
+                App records scroll position + this element for restore. */}
             <button
               type="button"
               className="glass glass-sheen work__feature"
               aria-label={`${featured.title} — ${featured.role}, ${featured.year}. View case study`}
               style={artVars(featured)}
-              onClick={(e) => onOpenProject?.(featured, e.currentTarget)}
+              data-project-trigger={featured.slug}
+              onClick={() => onOpenProject?.(featured)}
             >
               <Spotlight className="work__spotlight" size={340} />
 
-              <motion.div
-                className="work__art work__art--feature"
-                layoutId={reduced ? undefined : `art-${featured.index}`}
-                aria-hidden="true"
-              >
+              <div className="work__art work__art--feature" aria-hidden="true">
                 <span className="work__art-index">{featured.index}</span>
-              </motion.div>
+              </div>
 
               <div className="work__content">
                 <p className="work__meta">
@@ -114,18 +99,14 @@ export function Work({ onOpenProject }) {
                 className="work__row"
                 aria-label={`${p.title} — ${p.role}, ${p.year}. View case study`}
                 style={artVars(p)}
-                onClick={(e) => onOpenProject?.(p, e.currentTarget)}
+                data-project-trigger={p.slug}
+                onClick={() => onOpenProject?.(p)}
               >
                 <span className="work__row-num">{p.index}</span>
 
-                {/* The morph anchor for rows without an art pane: a thin
-                    gradient keyline that grows into the showcase's header
-                    art strip. Reads as an index marker, not an app icon. */}
-                <motion.span
-                  className="work__row-key"
-                  layoutId={reduced ? undefined : `art-${p.index}`}
-                  aria-hidden="true"
-                />
+                {/* A thin gradient keyline in the project's two hues — the
+                    identity motif the detail page picks up at room scale. */}
+                <span className="work__row-key" aria-hidden="true" />
 
                 <span className="work__row-main">
                   <span className="work__row-title">{p.title}</span>

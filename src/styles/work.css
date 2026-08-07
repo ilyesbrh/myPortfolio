@@ -18,7 +18,7 @@
 }
 
 /* Both the feature card and the index rows below were anchors pointing at
-   '#'; they're now buttons that open the in-page showcase instead. `.glass`
+   '#'; they're now buttons that navigate to the project's page. `.glass`
    already overrides the UA button background (any author rule beats the UA
    stylesheet regardless of source order), but border/font/text-align aren't
    touched anywhere else, so they're reset explicitly here. */
@@ -305,7 +305,7 @@
 
 /* Hover — the hairline row becomes a card: surface, rim, shadow, and the
    art panel unfolds. Hover-capable pointers only; on touch the row is a
-   plain button that opens the showcase. */
+   plain button that navigates to the project page. */
 @media (hover: hover) {
   .work__row:hover {
     grid-template-rows: auto 1fr;
@@ -356,7 +356,8 @@
 }
 
 /* Thin gradient keyline — an index marker in the project's palette, and the
-   layoutId morph anchor that grows into the showcase's header art strip. */
+   gradient keyline in the project's two hues — the identity motif the
+   detail page picks up at room scale. */
 .work__row-key {
   width: 4px;
   height: clamp(2.4rem, 4.5vw, 3.2rem);
