@@ -60,6 +60,13 @@ export function MagicTour() {
   const openerRef = useRef(null)
   const dialogRef = useRef(null)
 
+  const setTheme = (theme) => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    try {
+      localStorage.setItem('theme', theme)
+    } catch {}
+  }
+
   useEffect(() => {
     const open = (e) => {
       if (engineRef.current || startingRef.current) return
@@ -206,7 +213,7 @@ export function MagicTour() {
               role="tab"
               aria-selected={family === 'classic'}
               className={`tour-family${family === 'classic' ? ' is-active' : ''}`}
-              onClick={() => setFamily('classic')}
+              onClick={() => { setFamily('classic'); setTheme('light') }}
             >
               ☀︎ Piano
             </button>
@@ -215,7 +222,7 @@ export function MagicTour() {
               role="tab"
               aria-selected={family === 'dark'}
               className={`tour-family tour-family--dark${family === 'dark' ? ' is-active' : ''}`}
-              onClick={() => setFamily('dark')}
+              onClick={() => { setFamily('dark'); setTheme('dark') }}
             >
               ☾ Dark
             </button>
