@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { startTour, unwrapWords } from './engine'
-import { MOODS, SCORES } from './scores'
+import { MOODS, DARK_MOODS, SCORES } from './scores'
 import { tourLock, tourUnlock } from '../../hooks/useSmoothScroll'
 import '../../styles/tour.css'
 
@@ -52,6 +52,7 @@ const loadSamples = (ctx) => {
 
 export function MagicTour() {
   const [phase, setPhase] = useState('idle') // idle | choose | running
+  const [family, setFamily] = useState('classic') // classic (piano) | dark (electro)
   const canvasRef = useRef(null)
   const stageRef = useRef(null)
   const engineRef = useRef(null)
@@ -63,6 +64,7 @@ export function MagicTour() {
     const open = (e) => {
       if (engineRef.current || startingRef.current) return
       openerRef.current = e.detail?.opener ?? null
+      setFamily(document.documentElement.classList.contains('dark') ? 'dark' : 'classic')
       setPhase('choose')
     }
     window.addEventListener('magic-tour:open', open)
@@ -112,7 +114,8 @@ export function MagicTour() {
     tourLock()
     setPhase('running')
 
-    loadSamples(ctx).then((samples) => {
+    const ready = SCORES[moodKey].style === 'electro' ? Promise.resolve(null) : loadSamples(ctx)
+    ready.then((samples) => {
       const canvas = canvasRef.current
       if (engineRef.current) return
       if (!canvas) {
@@ -129,7 +132,7 @@ export function MagicTour() {
         moodKey,
         score: SCORES[moodKey],
         route,
-        samples: samples.size ? samples : null,
+        samples: samples && samples.size ? samples : null,
         navigate: (page) => {
           window.location.hash = page ? `#/project/${page}` : ''
         },
@@ -197,9 +200,34 @@ export function MagicTour() {
           <p className="tour-dialog__hint">
             A little spirit will fly you through the page, in rhythm. Fullscreen, about a minute, Esc to leave.
           </p>
+          <div className="tour-dialog__families" role="tablist" aria-label="Tour style">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={family === 'classic'}
+              className={`tour-family${family === 'classic' ? ' is-active' : ''}`}
+              onClick={() => setFamily('classic')}
+            >
+              ☀︎ Piano
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={family === 'dark'}
+              className={`tour-family tour-family--dark${family === 'dark' ? ' is-active' : ''}`}
+              onClick={() => setFamily('dark')}
+            >
+              ☾ Dark
+            </button>
+          </div>
           <div className="tour-dialog__moods">
-            {MOODS.map((m) => (
-              <button key={m.key} type="button" className={`tour-mood tour-mood--${m.key}`} onClick={() => begin(m.key)}>
+            {(family === 'classic' ? MOODS : DARK_MOODS).map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                className={`tour-mood tour-mood--${m.key}${family === 'dark' ? ' tour-mood--darkfam' : ''}`}
+                onClick={() => begin(m.key)}
+              >
                 <span className="tour-mood__title">{m.title}</span>
                 <span className="tour-mood__piece">{m.piece}</span>
                 <span className="tour-mood__blurb">{m.blurb}</span>

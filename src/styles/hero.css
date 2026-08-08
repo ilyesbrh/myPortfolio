@@ -35,7 +35,7 @@
   align-items: center;
   gap: 0.45rem;
   padding-left: 0.7rem;
-  border-left: 1px solid rgba(28, 26, 46, 0.14);
+  border-left: 1px solid rgba(var(--line-rgb), 0.14);
 }
 
 .hero__status-dot {
@@ -129,7 +129,7 @@
   align-items: center;
   margin-bottom: 0.7rem;
   padding-bottom: 0.55rem;
-  border-bottom: 1px solid rgba(28, 26, 46, 0.08);
+  border-bottom: 1px solid rgba(var(--line-rgb), 0.08);
 }
 
 .hero__card-file {
@@ -225,7 +225,7 @@
   width: 1px;
   height: 44px;
   overflow: hidden;
-  background: linear-gradient(rgba(28, 26, 46, 0.18), rgba(28, 26, 46, 0.04));
+  background: linear-gradient(rgba(var(--line-rgb), 0.18), rgba(var(--line-rgb), 0.04));
 }
 
 .hero__scroll-line::after {

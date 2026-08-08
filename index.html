@@ -42,6 +42,11 @@
     />
 
     <!-- Monogram badge — white mark on the accent gradient -->
+    <script>
+      try {
+        if (localStorage.theme === 'dark') document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="./ilies-bourouh-logo.svg" />
     <link rel="apple-touch-icon" href="./icon.png" />
   </head>

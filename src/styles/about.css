@@ -80,8 +80,8 @@
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(28, 26, 46, 0.16) 25%,
-    rgba(28, 26, 46, 0.16) 75%,
+    rgba(var(--line-rgb), 0.16) 25%,
+    rgba(var(--line-rgb), 0.16) 75%,
     transparent
   );
 }
@@ -128,7 +128,7 @@
   }
 
   .about__cell + .about__cell {
-    border-top: 1px solid rgba(28, 26, 46, 0.12);
+    border-top: 1px solid rgba(var(--line-rgb), 0.12);
     padding-top: 1.25rem;
   }
 }

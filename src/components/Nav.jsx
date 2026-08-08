@@ -7,6 +7,7 @@ import '../styles/nav.css'
 
 export function Nav({ onHome = true }) {
   const [active, setActive] = useState(nav[0]?.id ?? 'hero')
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [open, setOpen] = useState(false)
   const toggleRef = useRef(null)
   const reduceMotion = useReducedMotion()
@@ -70,6 +71,29 @@ export function Nav({ onHome = true }) {
     }
   }
 
+  const toggleTheme = () => {
+    setDark((d) => {
+      const next = !d
+      document.documentElement.classList.toggle('dark', next)
+      try {
+        localStorage.setItem('theme', next ? 'dark' : 'light')
+      } catch {}
+      return next
+    })
+  }
+
+  const themeButton = (
+    <button
+      type="button"
+      className="nav__theme"
+      onClick={toggleTheme}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={dark ? 'Light mode' : 'Dark mode'}
+    >
+      {dark ? '\u2600\uFE0E' : '\u263E'}
+    </button>
+  )
+
   const mailto = `mailto:${identity.email}`
 
   const statusBadge = (
@@ -118,6 +142,7 @@ export function Nav({ onHome = true }) {
           </nav>
 
           <div className="nav__actions">
+            {themeButton}
             {identity.available && statusBadge}
             <Magnetic intensity={0.35}>
               <a className="btn btn--primary nav__cta" href={mailto}>
@@ -161,6 +186,7 @@ export function Nav({ onHome = true }) {
         </nav>
 
         <div className="nav__sheet-footer">
+          {themeButton}
           {identity.available && statusBadge}
           <a className="btn btn--primary" href={mailto} onClick={() => setOpen(false)}>
             Let&apos;s talk

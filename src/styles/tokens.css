@@ -13,7 +13,8 @@
   --blob-rose: #ff9ecf;
   --blob-lemon: #ffe796;
 
-  /* Ink */
+  /* Ink (and the rgb triplet hairlines/soft shadows derive from) */
+  --line-rgb: 28, 26, 46;
   --ink: #1c1a2e;
   --ink-soft: #4a4763;
   --ink-mute: #5b5875;
@@ -136,4 +137,55 @@
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-glass: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Dark theme ─────────────────────────────────────────────────────────────
+   Toggled by the nav's theme button (html.dark, persisted in localStorage).
+   Everything else derives from these tokens plus the component overrides at
+   the bottom of base.css. */
+html.dark {
+  color-scheme: dark;
+  --bg: #0f0d1c;
+  --bg-soft: #131126;
+
+  --blob-mint: #123f35;
+  --blob-sky: #14344d;
+  --blob-lavender: #2e2054;
+  --blob-peach: #46271d;
+  --blob-rose: #45203a;
+  --blob-lemon: #403a1c;
+
+  --ink: #ecebf7;
+  --ink-soft: #b8b4d8;
+  --ink-mute: #8f8bb0;
+  --line-rgb: 236, 235, 247;
+
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg-strong: rgba(255, 255, 255, 0.085);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-rim: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.1) 22%,
+    rgba(255, 255, 255, 0.02) 46%,
+    rgba(255, 255, 255, 0.08) 74%,
+    rgba(255, 255, 255, 0.26) 100%
+  );
+  --glass-specular: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.035) 18%,
+    rgba(255, 255, 255, 0) 55%
+  );
+
+  --shadow-contact: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-near: 0 3px 6px -2px rgba(0, 0, 0, 0.5);
+  --shadow-mid: 0 10px 20px -8px rgba(0, 0, 0, 0.55);
+  --shadow-ambient: 0 32px 64px -28px rgba(0, 0, 0, 0.7);
+  --glass-shadow-lift:
+    var(--shadow-contact), 0 6px 12px -3px rgba(0, 0, 0, 0.45),
+    0 20px 36px -12px rgba(0, 0, 0, 0.5), 0 52px 90px -34px rgba(0, 0, 0, 0.65);
+  --glass-inner:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -14px 26px -18px rgba(0, 0, 0, 0.6);
 }

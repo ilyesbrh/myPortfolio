@@ -26,6 +26,9 @@ const MOTION = {
   romantic: { flyFrac: 0.42, dances: 3, wander: 0.5, swirl: 26, stiff: 26, damp: 7.5, decay: 1.5, readGap: 0.78 },
   playful: { flyFrac: 0.38, dances: 2, wander: 0.3, swirl: 10, stiff: 44, damp: 9, decay: 0.5, readGap: 0.66 },
   virtuoso: { flyFrac: 0.32, dances: 1, wander: 0.13, swirl: 0, stiff: 80, damp: 11, decay: 0.34, readGap: 0.55 },
+  darkrock: { flyFrac: 0.4, dances: 2, wander: 0.3, swirl: 8, stiff: 60, damp: 10, decay: 0.4, readGap: 0.62 },
+  synthwave: { flyFrac: 0.42, dances: 2, wander: 0.35, swirl: 14, stiff: 50, damp: 9, decay: 0.5, readGap: 0.66 },
+  electro: { flyFrac: 0.32, dances: 1, wander: 0.12, swirl: 0, stiff: 90, damp: 12, decay: 0.3, readGap: 0.52 },
 }
 
 function chainPoint(pts, p) {
@@ -134,7 +137,101 @@ export function startTour({ ctx, canvas, moodKey, route, score, navigate, sample
   // Holm — nearest sample repitched via playbackRate); synth fallback keeps
   // the tour alive offline.
   const sampleMidis = samples ? [...samples.keys()].sort((a, b) => a - b) : []
-  const scheduleNote = (when, midi, dur, decay, gain) => {
+
+  // Electro voices (dark family): detuned saw/square lead through a closing
+  // lowpass, square sub bass, and synthesized kick/snare/hat.
+  let noiseBuf = null
+  const noiseSrc = () => {
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate)
+      const d = noiseBuf.getChannelData(0)
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    }
+    const src = ctx.createBufferSource()
+    src.buffer = noiseBuf
+    return src
+  }
+  const electroVoice = (when, midi, dur, gain, part) => {
+    const tone = score.tone
+    const stopAt = when + Math.max(dur, 0.12) + 0.12
+    if (part === 'bass') {
+      const osc = ctx.createOscillator()
+      const lp = ctx.createBiquadFilter()
+      const g = ctx.createGain()
+      osc.type = 'square'
+      osc.frequency.value = midiHz(midi)
+      lp.type = 'lowpass'
+      lp.frequency.value = 340
+      g.gain.setValueAtTime(0.0001, when)
+      g.gain.linearRampToValueAtTime(gain * 1.6, when + 0.01)
+      g.gain.linearRampToValueAtTime(0.0001, stopAt)
+      osc.connect(lp).connect(g).connect(dry)
+      osc.start(when)
+      osc.stop(stopAt + 0.05)
+      return
+    }
+    const lp = ctx.createBiquadFilter()
+    lp.type = 'lowpass'
+    lp.frequency.setValueAtTime(tone.cutoff * 2.2, when)
+    lp.frequency.exponentialRampToValueAtTime(tone.cutoff, when + Math.min(Math.max(dur, 0.1), 0.3))
+    lp.Q.value = 5
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, when)
+    g.gain.linearRampToValueAtTime(tone.gain * gain * 2, when + 0.006)
+    g.gain.setValueAtTime(tone.gain * gain * 2, when + Math.max(dur * 0.7, 0.05))
+    g.gain.linearRampToValueAtTime(0.0001, stopAt)
+    for (const det of [-tone.detune, tone.detune]) {
+      const osc = ctx.createOscillator()
+      osc.type = tone.wave
+      osc.frequency.value = midiHz(midi)
+      osc.detune.value = det
+      osc.connect(lp)
+      osc.start(when)
+      osc.stop(stopAt + 0.05)
+    }
+    lp.connect(g).connect(dry)
+  }
+  const scheduleDrum = (when, type) => {
+    if (type === 'kick') {
+      const osc = ctx.createOscillator()
+      const g = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(130, when)
+      osc.frequency.exponentialRampToValueAtTime(42, when + 0.11)
+      g.gain.setValueAtTime(0.5, when)
+      g.gain.exponentialRampToValueAtTime(0.001, when + 0.22)
+      osc.connect(g).connect(dry)
+      osc.start(when)
+      osc.stop(when + 0.26)
+    } else if (type === 'snare') {
+      const n = noiseSrc()
+      const bp = ctx.createBiquadFilter()
+      const g = ctx.createGain()
+      bp.type = 'bandpass'
+      bp.frequency.value = 1900
+      g.gain.setValueAtTime(0.3, when)
+      g.gain.exponentialRampToValueAtTime(0.001, when + 0.16)
+      n.connect(bp).connect(g).connect(dry)
+      n.start(when)
+      n.stop(when + 0.2)
+    } else {
+      const n = noiseSrc()
+      const hp = ctx.createBiquadFilter()
+      const g = ctx.createGain()
+      hp.type = 'highpass'
+      hp.frequency.value = 7400
+      g.gain.setValueAtTime(0.11, when)
+      g.gain.exponentialRampToValueAtTime(0.001, when + 0.05)
+      n.connect(hp).connect(g).connect(dry)
+      n.start(when)
+      n.stop(when + 0.08)
+    }
+  }
+  const scheduleNote = (when, midi, dur, decay, gain, part) => {
+    if (score.style === 'electro') {
+      electroVoice(when, midi, dur, gain, part)
+      return
+    }
     if (sampleMidis.length) {
       let nearest = sampleMidis[0]
       for (const m of sampleMidis) if (Math.abs(m - midi) < Math.abs(nearest - midi)) nearest = m
@@ -165,8 +262,9 @@ export function startTour({ ctx, canvas, moodKey, route, score, navigate, sample
     }
   }
   const t0 = ctx.currentTime + 1.5
-  for (const e of timeline.melody) scheduleNote(t0 + e.t, e.midi, e.dur, motion.decay, 0.5)
-  for (const e of timeline.bass) scheduleNote(t0 + e.t, e.midi, e.dur, motion.decay * 2.2, 0.16)
+  for (const e of timeline.melody) scheduleNote(t0 + e.t, e.midi, e.dur, motion.decay, 0.5, 'lead')
+  for (const e of timeline.bass) scheduleNote(t0 + e.t, e.midi, e.dur, motion.decay * 2.2, 0.16, 'bass')
+  if (score.drums) for (const [dt, type] of score.drums) scheduleDrum(t0 + dt * score.unit, type)
 
   const onVis = () => {
     if (document.hidden) ctx.suspend().catch(() => {})
@@ -180,6 +278,13 @@ export function startTour({ ctx, canvas, moodKey, route, score, navigate, sample
   // fireworks trail trick), which is what makes shells read dense and bushy.
   const fw = { cv: document.createElement('canvas'), parts: [] }
   const fwCtx = fw.cv.getContext('2d')
+  // Dark family: all effects render into a low-res canvas upscaled with
+  // smoothing off — smooth glow becomes chunky arcade light for free.
+  const pixel = !!score.pixel
+  const PXS = 0.16
+  const pcv = document.createElement('canvas')
+  const pctx = pcv.getContext('2d')
+  if (pixel) document.documentElement.classList.add('tour-dark')
   const g2 = canvas.getContext('2d')
   let dpr = 1
   const resize = () => {
@@ -187,9 +292,18 @@ export function startTour({ ctx, canvas, moodKey, route, score, navigate, sample
     canvas.width = innerWidth * dpr
     canvas.height = innerHeight * dpr
     g2.setTransform(dpr, 0, 0, dpr, 0, 0)
-    fw.cv.width = canvas.width
-    fw.cv.height = canvas.height
-    fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    if (pixel) {
+      pcv.width = Math.max(2, Math.round(innerWidth * PXS))
+      pcv.height = Math.max(2, Math.round(innerHeight * PXS))
+      pctx.setTransform(PXS, 0, 0, PXS, 0, 0)
+      fw.cv.width = pcv.width
+      fw.cv.height = pcv.height
+      fwCtx.setTransform(PXS, 0, 0, PXS, 0, 0)
+    } else {
+      fw.cv.width = canvas.width
+      fw.cv.height = canvas.height
+      fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
   }
   resize()
   addEventListener('resize', resize)
@@ -542,50 +656,57 @@ export function startTour({ ctx, canvas, moodKey, route, score, navigate, sample
       if (plume.length > 220) plume.splice(0, 10)
     }
 
-    // ── Render — soft colored light on the light page, no veil ──
+    // ── Render ──
     g2.clearRect(0, 0, innerWidth, innerHeight)
+    let fx = g2
+    if (pixel) {
+      // Dark family renders through the low-res canvas — clean dark page,
+      // chunky neon light, no fog.
+      pctx.clearRect(0, 0, innerWidth, innerHeight)
+      fx = pctx
+    }
 
     if (history.length > 2) {
       for (let i = 1; i < history.length; i++) {
         const a = history[i - 1]
         const b = history[i]
         const f = i / history.length
-        g2.strokeStyle = hexA(color.glow, 0.16 * f)
-        g2.lineWidth = 0.5 + f * 7
-        g2.lineCap = 'round'
-        g2.beginPath()
-        g2.moveTo(a.x, a.y)
-        g2.lineTo(b.x, b.y)
-        g2.stroke()
+        fx.strokeStyle = hexA(color.glow, 0.16 * f)
+        fx.lineWidth = 0.5 + f * 7
+        fx.lineCap = 'round'
+        fx.beginPath()
+        fx.moveTo(a.x, a.y)
+        fx.lineTo(b.x, b.y)
+        fx.stroke()
       }
     }
 
     step(plume, dt, (p) => {
-      g2.fillStyle = hexA(color.glow, 0.5 * p.life)
-      g2.beginPath()
-      g2.arc(p.x, p.y, p.r * p.life + 0.3, 0, Math.PI * 2)
-      g2.fill()
+      fx.fillStyle = hexA(color.glow, 0.5 * p.life)
+      fx.beginPath()
+      fx.arc(p.x, p.y, p.r * p.life + 0.3, 0, Math.PI * 2)
+      fx.fill()
     })
     step(sparks, dt, (p) => {
       p.vy += 290 * dt
       p.vx *= 1 - 1.6 * dt
-      g2.fillStyle = hexA(color.ember, 0.8 * p.life)
-      g2.beginPath()
-      g2.arc(p.x, p.y, p.r * p.life + 0.3, 0, Math.PI * 2)
-      g2.fill()
+      fx.fillStyle = hexA(color.ember, 0.8 * p.life)
+      fx.beginPath()
+      fx.arc(p.x, p.y, p.r * p.life + 0.3, 0, Math.PI * 2)
+      fx.fill()
     })
     step(blocks, dt, (b) => {
       b.vy += (b.ember ? 210 : 24) * dt
       b.rot += b.vr * dt
-      g2.save()
-      g2.translate(b.x, b.y)
-      g2.rotate(b.rot)
-      g2.shadowColor = hexA(color.glow, 0.5)
-      g2.shadowBlur = 8
-      g2.fillStyle = hexA(b.ember ? color.ember : color.glow, (b.ember ? 0.85 : 0.55) * b.life)
+      fx.save()
+      fx.translate(b.x, b.y)
+      fx.rotate(b.rot)
+      fx.shadowColor = hexA(color.glow, 0.5)
+      fx.shadowBlur = 8
+      fx.fillStyle = hexA(b.ember ? color.ember : color.glow, (b.ember ? 0.85 : 0.55) * b.life)
       roundRect(g2, -b.w / 2, -b.w * 0.7, b.w, b.w * 1.4, 3)
-      g2.fill()
-      g2.restore()
+      fx.fill()
+      fx.restore()
     }, 0.6)
 
     // Fireworks: fade the offscreen layer (streaks persist), draw sparks
@@ -614,52 +735,55 @@ export function startTour({ ctx, canvas, moodKey, route, score, navigate, sample
         fwCtx.arc(p.x, p.y, p.r * (0.5 + p.life * 0.7), 0, Math.PI * 2)
         fwCtx.fill()
       }
-      g2.save()
-      g2.setTransform(1, 0, 0, 1, 0, 0)
-      g2.drawImage(fw.cv, 0, 0)
-      g2.restore()
+      fx.save()
+      fx.setTransform(1, 0, 0, 1, 0, 0)
+      fx.imageSmoothingEnabled = false
+      fx.drawImage(fw.cv, 0, 0, fx === g2 ? canvas.width : pcv.width, fx === g2 ? canvas.height : pcv.height)
+      fx.restore()
     }
 
     // The spirit: colored bloom (shadowBlur), saturated halo, white-hot
     // core, three orbiting motes — deep enough hues to read on a light page.
     const pulse = 1 + beatPulse * 0.25
-    if (!spirit.visible) {
-      if (now > timeline.total) {
-        end()
-        return
-      }
-      raf = requestAnimationFrame(frame)
-      return
-    }
+    if (spirit.visible) {
     const stretch = clamp(speed / 1200, 0, 0.35)
     const ang = Math.atan2(spirit.vy, spirit.vx)
-    g2.save()
-    g2.translate(spirit.x, spirit.y)
-    g2.rotate(ang)
-    g2.scale(1 + stretch, 1 - stretch * 0.4)
-    g2.shadowColor = hexA(color.glow, 0.85)
-    g2.shadowBlur = 16 * pulse
-    const halo = g2.createRadialGradient(0, 0, 0, 0, 0, 20 * pulse)
+    fx.save()
+    fx.translate(spirit.x, spirit.y)
+    fx.rotate(ang)
+    fx.scale(1 + stretch, 1 - stretch * 0.4)
+    fx.shadowColor = hexA(color.glow, 0.85)
+    fx.shadowBlur = 16 * pulse
+    const halo = fx.createRadialGradient(0, 0, 0, 0, 0, 20 * pulse)
     halo.addColorStop(0, hexA(color.core, 0.85))
     halo.addColorStop(0.5, hexA(color.glow, 0.85))
     halo.addColorStop(1, hexA(color.glow, 0))
-    g2.fillStyle = halo
-    g2.beginPath()
-    g2.arc(0, 0, 20 * pulse, 0, Math.PI * 2)
-    g2.fill()
-    g2.shadowBlur = 0
-    g2.fillStyle = 'rgba(255,255,255,0.8)'
-    g2.beginPath()
-    g2.arc(0, 0, 2.8 + beatPulse * 1.4, 0, Math.PI * 2)
-    g2.fill()
-    g2.restore()
+    fx.fillStyle = halo
+    fx.beginPath()
+    fx.arc(0, 0, 20 * pulse, 0, Math.PI * 2)
+    fx.fill()
+    fx.shadowBlur = 0
+    fx.fillStyle = 'rgba(255,255,255,0.8)'
+    fx.beginPath()
+    fx.arc(0, 0, 2.8 + beatPulse * 1.4, 0, Math.PI * 2)
+    fx.fill()
+    fx.restore()
     for (let i = 0; i < 3; i++) {
       const oa = now * (1.9 + i * 0.45) + (i * Math.PI * 2) / 3
       const orx = 18 + i * 6
-      g2.fillStyle = hexA(color.ember, 0.75)
-      g2.beginPath()
-      g2.arc(spirit.x + Math.cos(oa) * orx, spirit.y + Math.sin(oa) * orx * 0.6, 1.4, 0, Math.PI * 2)
-      g2.fill()
+      fx.fillStyle = hexA(color.ember, 0.75)
+      fx.beginPath()
+      fx.arc(spirit.x + Math.cos(oa) * orx, spirit.y + Math.sin(oa) * orx * 0.6, 1.4, 0, Math.PI * 2)
+      fx.fill()
+    }
+    }
+
+    if (pixel) {
+      g2.save()
+      g2.setTransform(1, 0, 0, 1, 0, 0)
+      g2.imageSmoothingEnabled = false
+      g2.drawImage(pcv, 0, 0, canvas.width, canvas.height)
+      g2.restore()
     }
 
     if (now > timeline.total) {
@@ -696,6 +820,7 @@ export function startTour({ ctx, canvas, moodKey, route, score, navigate, sample
     clearWords()
     unwrapWords()
     document.querySelectorAll('.tour-ripple').forEach((n) => n.classList.remove('tour-ripple'))
+    document.documentElement.classList.remove('tour-dark')
     document.documentElement.style.removeProperty('--tour-glow')
     document.documentElement.style.removeProperty('--tour-glow-soft')
     document.documentElement.style.removeProperty('--tour-ink')

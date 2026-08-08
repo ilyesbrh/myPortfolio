@@ -44,6 +44,69 @@
   margin: 0 auto var(--sp-4);
 }
 
+.tour-dialog__families {
+  display: inline-flex;
+  gap: 0.3rem;
+  margin: 0 auto var(--sp-3);
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.tour-family {
+  border: 0;
+  background: none;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  transition: all 0.3s var(--ease-out);
+}
+
+.tour-family.is-active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: var(--shadow-near);
+}
+
+.tour-family--dark.is-active {
+  background: #1a1730;
+  color: #f4f2fb;
+}
+
+.tour-mood--darkfam {
+  background: #171428;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    var(--shadow-near);
+}
+
+.tour-mood--darkfam .tour-mood__title {
+  color: #f4f2fb;
+}
+
+.tour-mood--darkfam .tour-mood__piece {
+  color: rgba(244, 242, 251, 0.55);
+}
+
+.tour-mood--darkfam .tour-mood__blurb {
+  color: rgba(244, 242, 251, 0.7);
+}
+
+.tour-mood--darkrock::before {
+  background: linear-gradient(90deg, #ff4d2e, #ff7a1a);
+}
+
+.tour-mood--synthwave::before {
+  background: linear-gradient(90deg, #ff3fd8, #26e0ff);
+}
+
+.tour-mood--electro::before {
+  background: linear-gradient(90deg, #39ff7a, #25d9ff);
+}
+
 .tour-dialog__moods {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -52,7 +115,70 @@
 }
 
 @media (max-width: 640px) {
-  .tour-dialog__moods {
+  .tour-dialog__families {
+  display: inline-flex;
+  gap: 0.3rem;
+  margin: 0 auto var(--sp-3);
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.tour-family {
+  border: 0;
+  background: none;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  transition: all 0.3s var(--ease-out);
+}
+
+.tour-family.is-active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: var(--shadow-near);
+}
+
+.tour-family--dark.is-active {
+  background: #1a1730;
+  color: #f4f2fb;
+}
+
+.tour-mood--darkfam {
+  background: #171428;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    var(--shadow-near);
+}
+
+.tour-mood--darkfam .tour-mood__title {
+  color: #f4f2fb;
+}
+
+.tour-mood--darkfam .tour-mood__piece {
+  color: rgba(244, 242, 251, 0.55);
+}
+
+.tour-mood--darkfam .tour-mood__blurb {
+  color: rgba(244, 242, 251, 0.7);
+}
+
+.tour-mood--darkrock::before {
+  background: linear-gradient(90deg, #ff4d2e, #ff7a1a);
+}
+
+.tour-mood--synthwave::before {
+  background: linear-gradient(90deg, #ff3fd8, #26e0ff);
+}
+
+.tour-mood--electro::before {
+  background: linear-gradient(90deg, #39ff7a, #25d9ff);
+}
+
+.tour-dialog__moods {
     grid-template-columns: 1fr;
   }
 }
@@ -282,5 +408,59 @@
   100% {
     opacity: 0;
     transform: translate3d(0, -20px, 0) scale(0.25);
+  }
+}
+
+/* ── Dark family (pixel) word marks: neon ink with hard offset shadows and
+   stepped transitions — the CSS side of the pixel aesthetic. ── */
+.tour-dark .tour-w {
+  transition:
+    color 0.18s steps(2, end),
+    text-shadow 0.18s steps(2, end);
+}
+
+.tour-dark .tour-w-on {
+  text-shadow: 2px 2px 0 var(--tour-glow-soft, rgba(255, 77, 46, 0.2));
+}
+
+.tour-dark .tour-w-hot {
+  color: var(--tour-glow, #ff4d2e);
+  text-shadow:
+    2px 2px 0 var(--tour-glow-soft, rgba(255, 77, 46, 0.2)),
+    -2px -2px 0 var(--tour-glow-soft, rgba(255, 77, 46, 0.2)),
+    4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ── Dark theme: the hero button's sparks become pixel motes — square,
+   hard-edged, rising in chunky steps, alternating neon hues. ── */
+html.dark .hero__tour-sparks i {
+  width: 5px;
+  height: 5px;
+  border-radius: 0;
+  background: var(--accent-b);
+  box-shadow: none;
+  animation-name: hero-tour-spark-px;
+  animation-timing-function: steps(6, end);
+}
+
+html.dark .hero__tour-sparks i:nth-child(2n) {
+  background: var(--accent-a);
+}
+
+html.dark .hero__tour-sparks i:nth-child(3n) {
+  background: var(--accent-c);
+}
+
+@keyframes hero-tour-spark-px {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 2px, 0);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
   }
 }

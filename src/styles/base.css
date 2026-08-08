@@ -174,8 +174,8 @@ main:focus {
   border: 0;
   background: linear-gradient(
     90deg,
-    rgba(28, 26, 46, 0.16),
-    rgba(28, 26, 46, 0.06) 55%,
+    rgba(var(--line-rgb), 0.16),
+    rgba(var(--line-rgb), 0.06) 55%,
     transparent
   );
 }
@@ -206,7 +206,7 @@ main:focus {
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(28, 26, 46, 0.18), transparent);
+  background: linear-gradient(90deg, rgba(var(--line-rgb), 0.18), transparent);
 }
 
 .section__num {
@@ -365,4 +365,118 @@ main:focus {
     opacity: 1;
     transform: none;
   }
+}
+
+/* ── Dark theme component overrides ────────────────────────────────────────
+   Whites-on-white surfaces that tokens can't reach: scrims, fills, frames. */
+html.dark .skip-link {
+  background: rgba(20, 18, 36, 0.92);
+}
+
+html.dark .chip {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .btn--ghost {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+html.dark .btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .nav__sheet {
+  background: rgba(15, 13, 28, 0.9);
+}
+
+/* Project pages: white slab fills become smoked glass; frames dim to match */
+html.dark .pp-slab__pane {
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    var(--glass-shadow);
+}
+
+html.dark .pp-slab__pane:hover {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    var(--glass-shadow-lift);
+}
+
+html.dark .pp-slab__url {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .pp-slab__viewport {
+  background:
+    radial-gradient(65% 70% at 20% 15%, var(--art-a), transparent 65%),
+    radial-gradient(60% 65% at 85% 85%, var(--art-b), transparent 68%),
+    rgba(255, 255, 255, 0.06);
+}
+
+html.dark .pp-slab__phone {
+  box-shadow:
+    0 0 0 6px #262238,
+    var(--shadow-mid);
+}
+
+html.dark .pp-slab__skel-bar,
+html.dark .pp-slab__skel-lines span {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+html.dark .pp-overview__note-card {
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+    var(--glass-shadow);
+}
+
+/* The weather field's light pastels become an aurora — dimmer, still hued */
+html.dark .pp-weather__field {
+  opacity: 0.3;
+}
+
+html.dark .pp-hero__numeral {
+  color: rgba(255, 255, 255, 0.14);
+  mix-blend-mode: normal;
+}
+
+/* Work cards / rows: pastel art panes soften into the dark canvas */
+html.dark .work__art,
+html.dark .work__row-art-pane {
+  filter: saturate(0.85) brightness(0.62);
+}
+
+/* Tour dialog: light scrim flips dark; family pill fits the pane */
+html.dark .tour-dialog__veil {
+  background: rgba(8, 6, 18, 0.6);
+}
+
+html.dark .tour-dialog__families {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+html.dark .tour-family.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+}
+
+html.dark .tour-family--dark.is-active {
+  background: #060512;
+  color: #f4f2fb;
+}
+
+html.dark .tour-mood {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    var(--shadow-near);
+}
+
+html.dark .tour-mood__title {
+  color: var(--ink);
 }

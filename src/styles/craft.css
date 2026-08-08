@@ -33,8 +33,8 @@
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(28, 26, 46, 0.16) 18%,
-    rgba(28, 26, 46, 0.16) 82%,
+    rgba(var(--line-rgb), 0.16) 18%,
+    rgba(var(--line-rgb), 0.16) 82%,
     transparent
   );
 }
@@ -63,7 +63,7 @@
   font-size: var(--step-0);
   color: var(--ink-soft);
   line-height: 1.4;
-  border-top: 1px solid rgba(28, 26, 46, 0.09);
+  border-top: 1px solid rgba(var(--line-rgb), 0.09);
 }
 
 .craft__item:first-child {
@@ -99,8 +99,8 @@
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(28, 26, 46, 0.16) 25%,
-    rgba(28, 26, 46, 0.16) 75%,
+    rgba(var(--line-rgb), 0.16) 25%,
+    rgba(var(--line-rgb), 0.16) 75%,
     transparent
   );
 }
@@ -149,8 +149,8 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(28, 26, 46, 0.16) 18%,
-      rgba(28, 26, 46, 0.16) 82%,
+      rgba(var(--line-rgb), 0.16) 18%,
+      rgba(var(--line-rgb), 0.16) 82%,
       transparent
     );
   }
@@ -180,7 +180,7 @@
   }
 
   .craft__step + .craft__step {
-    border-top: 1px solid rgba(28, 26, 46, 0.12);
+    border-top: 1px solid rgba(var(--line-rgb), 0.12);
     padding-top: 1.25rem;
   }
 }
