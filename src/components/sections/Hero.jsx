@@ -63,26 +63,39 @@ export function Hero() {
 
           <InView delay={1}>
             <div className="hero__ctas">
-              <Magnetic intensity={0.35}>
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  onClick={() => scrollTo(document.getElementById('work'))}
-                >
-                  View work
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="15"
-                    height="15"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
+              {reduceMotion ? (
+                <Magnetic intensity={0.35}>
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={() => scrollTo(document.getElementById('work'))}
                   >
-                    <path d="M12 4v15m0 0-6-6m6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-              </Magnetic>
+                    View work
+                  </button>
+                </Magnetic>
+              ) : (
+                <Magnetic intensity={0.35}>
+                  <button
+                    type="button"
+                    className="btn btn--primary hero__tour-btn"
+                    onClick={(e) =>
+                      window.dispatchEvent(
+                        new CustomEvent('magic-tour:open', { detail: { opener: e.currentTarget } })
+                      )
+                    }
+                  >
+                    <span className="hero__tour-sparks" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    ✨ Magic tour
+                  </button>
+                </Magnetic>
+              )}
               <Magnetic intensity={0.35}>
                 <a className="btn btn--ghost" href={`mailto:${identity.email}`}>
                   Get in touch

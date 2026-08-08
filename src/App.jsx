@@ -8,6 +8,7 @@ import { Experience } from './components/sections/Experience'
 import { Craft } from './components/sections/Craft'
 import { Contact } from './components/sections/Contact'
 import { ProjectPage } from './components/project/ProjectPage'
+import { MagicTour } from './components/tour/MagicTour'
 import { projects } from './data/content'
 
 import { useSmoothScroll, scrollToImmediate } from './hooks/useSmoothScroll'
@@ -157,6 +158,10 @@ export default function App() {
           <Contact />
         </main>
       )}
+
+      {/* Outside the route switch: the magic tour navigates between the home
+          page and project pages mid-flight and must survive both. */}
+      <MagicTour />
     </>
   )
 }
