@@ -508,9 +508,17 @@ export function startTour({ ctx, canvas, moodKey, route, score, navigate, sample
     const nx = -dy / len
     const ny = dx / len
     const span = Math.min(len, Math.min(innerWidth, innerHeight) * 0.8)
+    // Keep wander inside the viewport: a narrow (mobile) screen has little
+    // horizontal room, so an unclamped perpendicular swing flings the genie
+    // off the sides. mx/my leave a margin for the glow.
+    const mx = Math.min(46, innerWidth * 0.12)
+    const my = 70
     const pts = [from]
     for (const w of wanderPlans[seg.k]) {
-      pts.push({ x: from.x + dx * w.frac + nx * w.perp * span, y: from.y + dy * w.frac + ny * w.perp * span })
+      pts.push({
+        x: clamp(from.x + dx * w.frac + nx * w.perp * span, mx, innerWidth - mx),
+        y: clamp(from.y + dy * w.frac + ny * w.perp * span, my, innerHeight - my),
+      })
     }
     pts.push(to)
     return pts
@@ -632,6 +640,9 @@ export function startTour({ ctx, canvas, moodKey, route, score, navigate, sample
         tx += Math.sin(now * 1.4 + seg.k) * motion.swirl * fade
         ty += Math.sin(now * 2.1 + seg.k * 2) * motion.swirl * 0.7 * fade
       }
+      const mx = Math.min(46, innerWidth * 0.12)
+      tx = clamp(tx, mx, innerWidth - mx)
+      ty = clamp(ty, 70, innerHeight - 70)
     }
 
     spirit.vx += ((tx - spirit.x) * motion.stiff - spirit.vx * motion.damp) * dt
