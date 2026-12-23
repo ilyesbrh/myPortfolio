@@ -39,7 +39,7 @@ export const about = {
   stats: [
     { value: 7, suffix: '+', label: 'Years shipping' },
     { value: 6, suffix: '', label: 'Companies' },
-    { value: 55, suffix: '', label: 'Public repos' },
+    { value: 65, suffix: '', label: 'Repos built' },
     { value: 8, suffix: '', label: 'Products built' },
   ],
 }
@@ -272,7 +272,7 @@ export const projects = [
       'A cinematic landing page for an Algerian VFX and animation studio — showreel navigation across VFX, 3D modelling, CGI and virtual reality.',
     stack: ['HTML', 'CSS', 'JavaScript'],
     metric: 'Studio landing page',
-    href: 'https://ilyesbrh.github.io/protoro/',
+    href: '#',
     art: { hueA: 0.03, hueB: 0.85, speed: 0.45 },
     shots: [{ label: 'Landing', src: './shots/protoro/home.webp' }],
     details: {
@@ -286,7 +286,6 @@ export const projects = [
       ],
       facts: [
         { k: 'Stack', v: 'HTML · CSS · JavaScript' },
-        { k: 'Live', v: 'ilyesbrh.github.io/protoro' },
       ],
     },
   },
