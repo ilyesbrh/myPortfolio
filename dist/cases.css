@@ -1,0 +1,70 @@
+#case,#viewer{width:100%;height:100dvh;max-height:100dvh;max-width:none;padding:0;border-radius:0;overscroll-behavior:contain}
+#case{--pad:max(6vw,calc((100vw - 1180px)/2));overflow-y:auto}
+#case .casebar{top:0;padding:14px var(--pad);border-bottom:1px solid var(--line);z-index:4;font-size:.94rem}
+#case .casebar span{font-size:.875rem}
+#closeCase{font-size:2rem;width:44px;height:44px;justify-content:center}
+.story{padding:clamp(38px,6vw,100px) var(--pad) 75px}
+.lead{display:grid;grid-template-columns:1.75fr 1fr;gap:7%;align-items:center}
+.story h2{font-size:clamp(3.2rem,7.3vw,7.4rem);line-height:1;letter-spacing:-.07em}
+.story h2 b{color:var(--gold)}
+.story p{font-size:clamp(1rem,1.3vw,1.18rem);line-height:1.65;margin:10px 0 0}
+.story .actions{margin-top:24px}
+.lead aside{padding:12% 9%;background:#390022;color:#fffbfa;border-radius:45px 45px 45px 5px;box-shadow:7px 7px var(--gold);line-height:1.3}
+.lead aside strong{display:block;color:var(--gold);font-size:clamp(2rem,3.8vw,4rem);line-height:1;letter-spacing:-.055em;margin-bottom:16px}
+.story:is([data-id=camio],[data-id=orbis],[data-id=skikda]) aside strong{font-size:clamp(3rem,6.1vw,6.8rem)}
+.tools-used{display:flex;flex-wrap:wrap;gap:10px;margin:36px 0 52px;padding-bottom:38px;border-bottom:1px solid var(--line)}
+.tools-used span{font: .92rem Mono,monospace;padding:6px 12px;border-radius:10px;background:var(--soft)}
+#case .story h3{font-size:clamp(2rem,3.55vw,3.5rem);max-width:22em;text-wrap:balance}
+.story .challenge,.case-ai p{max-width:70ch}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:35px}
+#case button.screen{display:block;cursor:zoom-in;position:relative;text-align:left;overflow:hidden;border-radius:16px;background:var(--soft);width:100%;align-self:start;padding:0;transition:transform .28s}
+#case button.screen:hover{transform:translateY(-4px);text-decoration:none}
+button.screen img{display:block;width:100%;height:auto;object-fit:contain}
+button.screen span{display:block;padding:14px 18px;font-size:.9rem}
+button.screen span:after{float:right;content:'+';font-size:1.2rem;line-height:1}
+.screens:not(.phones)>:first-child{grid-column:1/-1}
+.screens.phones{grid-template-columns:repeat(3,minmax(0,1fr))}
+.screens.phones img{max-height:74svh}
+.story[data-id=orbis] .screens{grid-template-columns:1fr}
+.story[data-id=orbis] button.screen{background:#181522;color:white}
+.story .credit{font-size:.875rem;opacity:.85}
+.story-text{display:grid;grid-template-columns:repeat(2,1fr);gap:6%;margin:60px 0}
+.story h4{font-size:clamp(1.5rem,2.4vw,2.2rem);line-height:1.18;letter-spacing:-.045em;margin:0 0 15px}
+.case-ai{padding:clamp(26px,4vw,55px);background:var(--soft);border-radius:26px;margin:40px 0}
+.case-ai h4{margin-top:20px}
+#case .story-nav{position:static;display:flex;justify-content:space-between;align-items:flex-start;flex-direction:row;gap:18px;border-top:1px solid var(--line);padding:32px 0 0;margin-top:40px;box-shadow:none;background:none}
+.story-nav a{font-size:clamp(1.18rem,2.3vw,2.2rem);line-height:1.2;text-decoration:none;letter-spacing:-.045em}
+.story-nav a:last-child{text-align:right}
+.story-nav small{display:block;letter-spacing:.04em;font-size:.81rem;text-transform:uppercase;margin-bottom:10px;color:var(--plum)}
+#viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#110d18;color:white}
+.viewbar{display:flex;align-items:center;justify-content:space-between;padding:18px 5%;gap:16px}
+#viewer .viewbar button{border:1px solid #fff6;padding:8px 18px;border-radius:30px}
+#viewer .viewbar button:hover{background:#fff2}
+.zoomed{overflow:auto;overscroll-behavior:contain;display:grid;grid-template:100% / 100%}
+.zoomed img{height:100%;width:100%;object-fit:contain;cursor:zoom-in}
+.zoomed img.magnify{width:max(145%,1050px);height:auto;cursor:zoom-out;max-width:none}
+.source-fallback{padding:28px;background:var(--soft);border-radius:12px}
+#readingLight i{opacity:calc(var(--fade)*.4);height:2px}
+#about .portraits pre[aria-hidden=true]{opacity:0}
+@media(max-width:780px){
+.lead,.story-text{display:block}
+.lead aside{margin:34px 6px 0 0;padding:24px;border-radius:25px 25px 25px 3px}
+.lead aside strong{margin-bottom:8px}
+.story .label,.story .actions{justify-content:flex-start}
+.story-text>div+div{margin-top:30px}.story-text{margin:35px 0}
+#case .casebar span{font-size:.78rem}
+.screens{grid-template-columns:1fr;gap:14px}
+.screens.phones{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:5px 0 12px}
+.screens.phones>*{flex:0 0 75%;scroll-snap-align:start}
+.story[data-id=orbis] .screens img{min-height:110px}
+.tools-used{margin-bottom:32px;padding-bottom:26px}
+.viewbar{font-size:.92rem}
+}
+#case .story-nav{top:auto;left:auto;right:auto}
+#case .story-nav a:hover{text-decoration:underline}
+#case .casebar button{cursor:pointer}
+#case .story .screens button:focus-visible,#viewer button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#about .portraits[data-view=avatar] > img:first-child{opacity:1}
+#case .story .lead{min-width:0}
+#case .story .lead h2{overflow-wrap:anywhere}
+@media(max-width:480px){#case .story h2{font-size:clamp(2.4rem,11.8vw,3.35rem)}#case .casebar span{max-width:48%;line-height:1.2}}

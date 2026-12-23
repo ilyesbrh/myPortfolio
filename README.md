@@ -1,40 +1,47 @@
-# Ilies Bourouh — Portfolio
+# Ilies Bourouh | Portfolio
 
-Light, airy glassmorphism portfolio: huge slow-drifting gradient blobs behind
-frosted-glass panels, with motion-primitives-style animations throughout.
+The site runs directly from the HTML, CSS and JavaScript in `dist/`. There is no bundler or install step.
 
-## Stack
+## Local preview
 
-- **Vite + React 19** — no TypeScript, no Tailwind, plain CSS
-- **motion** (v13) — all animation; adapted [motion-primitives](https://motion-primitives.com)
-  components live in `src/motion/` (TextEffect, InView, Tilt, Magnetic,
-  Spotlight, TextShimmer, AnimatedNumber)
-- **lenis** — smooth scrolling
-- Zero binary assets; the background is pure CSS (blurred gradient blobs +
-  SVG-noise grain), project artwork is derived gradients
+Run this from the extracted project directory with Python 3.
 
-## Run
-
-```bash
-npm install
-npm run dev       # dev server
-npm run build     # production build to dist/
-npm run preview   # serve the build
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-## Structure
+Open [the local preview](http://127.0.0.1:8000/). Use HTTP so the browser can fetch animation frames. To deploy to a static host, publish the contents of `dist/`, preserving the directory structure.
 
-- `src/data/content.js` — **single source of truth for all copy.** Name, role,
-  projects, stats, socials — edit here, the whole site follows.
-  (Projects/socials are currently placeholder content.)
-- `src/styles/tokens.css` — design tokens: blob palette, glass variables,
-  type scale, motion easings. `base.css` holds the shared glass primitives
-  (`.glass`, `.chip`, `.btn`, `.text-grad`, `[data-reveal]`).
-- `src/components/Background.jsx` + `styles/background.css` — the animated
-  blob backdrop (6 blobs, 38–58s drift loops, pointer parallax).
-- `src/motion/` — reusable animation components; every one honors
-  `prefers-reduced-motion`.
-- `src/components/sections/` — Hero, About, Work, Craft, Contact (+footer).
+## Editing the portfolio
 
-`DESIGN_SPEC.md` documents the design-system contract the sections are built
-against.
+- `dist/index.html` contains the layout, copy, company marks, theme styles and Magic Tour button.
+- `dist/bridge.png` is the current pixel-art avatar and spaceship scene. `dist/ilies-avatar.png` retains the earlier 3D-style portrait. `dist/ilies-studio.png` is the separate studio portrait.
+- `dist/app.js`, `dist/cases.js` and `dist/cases.css` contain the work history, project data, case pages and image gallery.
+- `dist/motion-chase.js` handles scrolling, scene transitions and frame loading.
+- `dist/swarm.js` chooses and draws the four computer animations and projects them onto the computer screen.
+- `dist/desk.js` switches the illustrated stages of the build.
+- `dist/tour-score.js` contains the random music selector, audio playback and tour controls.
+- `dist/orbit.js` handles section focus, cursor motion, camera movement and fireworks.
+
+Some project images use remote URLs. The piano uses Salamander Grand samples by Alexander Holm (CC BY 3.0) from the original portfolio, with synthesized fallback. Internet access is needed for remote assets.
+
+## Publishing
+
+Pushing to `main` publishes `dist/` to [ilyesbrh.github.io/myPortfolio](https://ilyesbrh.github.io/myPortfolio/) through `.github/workflows/deploy.yml`.
+
+The previous React portfolio is in the Git history, up to commit `0af4253`.
+
+## Checks and optional rendering
+
+Run `(cd dist && node ../tools/test.cjs)` with Node.js 20+ for simulated navigation, portrait, cursor and animation checks.
+
+The finished animation frames and playback bundles are included. To regenerate the computer animation after editing the renderer, use Linux with GCC, OpenMP, libwebp and Python 3 from the project directory. This replaces the existing frames and bundles.
+
+```sh
+g++ -std=c++17 -O3 -fopenmp tools/film.cpp -lwebp -o render
+./render
+python3 tools/pack.py
+```
+
+If you change the camera geometry, update the projection in `dist/swarm.js` to match.
+- `dist/desk.js` switches the illustrated stages of the build.

@@ -1,8 +1,7 @@
 name: Deploy to GitHub Pages
 
-# Builds with Vite and deploys dist/ via the GitHub Actions Pages flow.
-# Pages source is set to "GitHub Actions" in repo settings — this workflow
-# must match it (a gh-pages branch publish is ignored under that source).
+# Publishes dist/ as it is via the GitHub Actions Pages flow. There is no
+# build step. Pages source is set to "GitHub Actions" in repo settings.
 
 on:
   push:
@@ -16,7 +15,7 @@ permissions:
 
 # One deployment at a time, never cancelled mid-flight: killing a running
 # Pages deployment is what left the site stuck in an "errored" state before.
-# The group is deliberately NOT named "pages" — that name collides with
+# The group is deliberately NOT named "pages": that name collides with
 # GitHub's internal Pages concurrency group, and a waiting request there
 # cancels every run in the group ("higher priority waiting request").
 concurrency:
@@ -24,30 +23,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - run: npm run build
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
-
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
       - id: deployment
         uses: actions/deploy-pages@v4
